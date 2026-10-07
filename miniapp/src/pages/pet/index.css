@@ -1,0 +1,872 @@
+/* ══════════════════════════════════════════════════════
+   宠物形象：纯 CSS 绘制，所有部位按容器百分比定位
+   颜色由 .pet--<type> 上的 CSS 变量控制，改一行即可换配色
+   ══════════════════════════════════════════════════════ */
+.pet {
+  position: relative;
+  flex-shrink: 0;
+  --fur: #f59e0b;
+  --fur-dark: #d97706;
+  --muzzle: #fffbeb;
+  --nose: #1f2937;
+  --blush: rgba(251, 113, 133, 0.55);
+}
+
+/* 小猫 */
+.pet--cat { --fur: #f59e0b; --fur-dark: #d97706; --muzzle: #fffbeb; --nose: #fb7185; }
+/* 小狗 */
+.pet--dog { --fur: #b45309; --fur-dark: #92400e; --muzzle: #fef3c7; --nose: #1f2937; }
+/* 小兔 */
+.pet--rabbit { --fur: #f9a8d4; --fur-dark: #f472b6; --muzzle: #fff1f2; --nose: #ec4899; }
+/* 仓鼠 */
+.pet--hamster { --fur: #fcd34d; --fur-dark: #f59e0b; --muzzle: #fffbeb; --nose: #78716c; }
+/* 熊猫 */
+.pet--panda { --fur: #f1f5f9; --fur-dark: #1f2937; --muzzle: #ffffff; --nose: #111827; }
+/* 狐狸 */
+.pet--fox { --fur: #ea580c; --fur-dark: #c2410c; --muzzle: #fffbeb; --nose: #7c2d12; }
+
+/* ── 身体 ── */
+.pet__body {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 58%;
+  height: 48%;
+  margin-left: -29%;
+  border-radius: 46% 46% 42% 42%;
+  background: var(--fur);
+  box-shadow: inset -6rpx -10rpx 20rpx rgba(0, 0, 0, 0.12);
+}
+
+.pet--hamster .pet__body { width: 66%; margin-left: -33%; }
+.pet--panda .pet__body { background: var(--fur); }
+
+.pet__paw {
+  position: absolute;
+  bottom: 2%;
+  width: 22%;
+  height: 14%;
+  border-radius: 50%;
+  background: var(--fur-dark);
+  opacity: 0.9;
+}
+
+.pet__paw--left { left: 18%; }
+.pet__paw--right { right: 18%; }
+
+.pet__tail {
+  position: absolute;
+  right: 6%;
+  bottom: 22%;
+  width: 30%;
+  height: 11%;
+  border-radius: 999rpx;
+  background: var(--fur-dark);
+  transform: rotate(-18deg);
+}
+
+.pet--fox .pet__tail { width: 38%; height: 16%; bottom: 16%; transform: rotate(-24deg); }
+.pet--rabbit .pet__tail { width: 14%; height: 14%; right: 12%; bottom: 16%; background: var(--muzzle); border-radius: 50%; }
+.pet--panda .pet__tail { background: #334155; }
+
+/* ── 耳朵（默认尖耳，各类型覆盖）── */
+.pet__ear {
+  position: absolute;
+  top: 2%;
+  width: 22%;
+  height: 26%;
+  background: var(--fur);
+  border-radius: 50% 50% 16% 16%;
+}
+
+.pet__ear--left { left: 15%; transform: rotate(-12deg); }
+.pet__ear--right { right: 15%; transform: rotate(12deg); }
+
+/* 小狗：垂耳 */
+.pet--dog .pet__ear {
+  top: 18%;
+  width: 20%;
+  height: 34%;
+  border-radius: 50% 50% 50% 50%;
+  background: var(--fur-dark);
+}
+.pet--dog .pet__ear--left { left: 8%; transform: rotate(14deg); }
+.pet--dog .pet__ear--right { right: 8%; transform: rotate(-14deg); }
+
+/* 小兔：长耳 */
+.pet--rabbit .pet__ear {
+  top: -14%;
+  width: 15%;
+  height: 46%;
+  border-radius: 50% 50% 40% 40%;
+  background: var(--fur);
+}
+.pet--rabbit .pet__ear--left { left: 26%; transform: rotate(-8deg); }
+.pet--rabbit .pet__ear--right { right: 26%; transform: rotate(8deg); }
+
+/* 仓鼠：小圆耳 */
+.pet--hamster .pet__ear {
+  top: 10%;
+  width: 17%;
+  height: 17%;
+  border-radius: 50%;
+  background: var(--fur-dark);
+}
+.pet--hamster .pet__ear--left { left: 18%; }
+.pet--hamster .pet__ear--right { right: 18%; }
+
+/* 熊猫：黑色圆耳 */
+.pet--panda .pet__ear {
+  top: 4%;
+  width: 21%;
+  height: 21%;
+  border-radius: 50%;
+  background: #1f2937;
+}
+.pet--panda .pet__ear--left { left: 13%; }
+.pet--panda .pet__ear--right { right: 13%; }
+
+/* 狐狸：高尖耳 */
+.pet--fox .pet__ear {
+  top: -4%;
+  width: 20%;
+  height: 30%;
+  border-radius: 50% 50% 10% 10%;
+}
+.pet--fox .pet__ear--left { left: 17%; transform: rotate(-16deg); }
+.pet--fox .pet__ear--right { right: 17%; transform: rotate(16deg); }
+
+/* ── 头部 ── */
+.pet__head {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 64%;
+  height: 58%;
+  margin-left: -32%;
+  border-radius: 50%;
+  background: var(--fur);
+  box-shadow: inset -6rpx -8rpx 18rpx rgba(0, 0, 0, 0.1);
+}
+
+.pet__muzzle {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 54%;
+  height: 40%;
+  margin-left: -27%;
+  border-radius: 50%;
+  background: var(--muzzle);
+}
+
+.pet--hamster .pet__muzzle { width: 62%; height: 34%; margin-left: -31%; }
+.pet--dog .pet__muzzle { width: 60%; height: 46%; margin-left: -30%; }
+.pet--fox .pet__muzzle { width: 48%; height: 44%; margin-left: -24%; }
+
+.pet__nose {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 24%;
+  height: 20%;
+  margin-left: -12%;
+  border-radius: 50%;
+  background: var(--nose);
+}
+
+.pet__mouth {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 36%;
+  height: 26%;
+  margin-left: -18%;
+  border-bottom: 5rpx solid #1f2937;
+  border-radius: 0 0 50% 50%;
+}
+
+.pet--mood-neutral .pet__mouth {
+  border-radius: 0;
+  height: 6%;
+  border-bottom-width: 5rpx;
+}
+
+.pet--mood-sad .pet__mouth {
+  border-bottom: none;
+  border-top: 5rpx solid #1f2937;
+  border-radius: 50% 50% 0 0;
+  top: 52%;
+}
+
+.pet__tongue {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 20%;
+  height: 24%;
+  margin-left: -10%;
+  border-radius: 0 0 50% 50%;
+  background: #fb7185;
+  display: none;
+}
+
+.pet--dog .pet__tongue { display: block; }
+
+.pet__eye {
+  position: absolute;
+  top: 32%;
+  width: 15%;
+  height: 17%;
+  border-radius: 50%;
+  background: #1f2937;
+}
+
+.pet__eye--left { left: 22%; }
+.pet__eye--right { right: 22%; }
+
+.pet__eye::after {
+  content: '';
+  position: absolute;
+  right: 18%;
+  top: 14%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.pet--mood-sad .pet__eye { height: 12%; transform: translateY(14%); }
+
+/* 熊猫眼罩 */
+.pet__patch {
+  position: absolute;
+  top: 24%;
+  width: 30%;
+  height: 32%;
+  border-radius: 50%;
+  background: transparent;
+  transform: rotate(-14deg);
+}
+
+.pet__patch--left { left: 10%; }
+.pet__patch--right { right: 10%; transform: rotate(14deg); }
+
+.pet--panda .pet__patch { background: #1f2937; }
+
+.pet__blush {
+  position: absolute;
+  top: 52%;
+  width: 18%;
+  height: 12%;
+  border-radius: 50%;
+  background: var(--blush);
+}
+
+.pet__blush--left { left: 10%; }
+.pet__blush--right { right: 10%; }
+
+.pet--hamster .pet__blush { width: 24%; height: 16%; top: 50%; }
+.pet--mood-sad .pet__blush { opacity: 0; }
+
+.pet__whisker {
+  position: absolute;
+  top: 52%;
+  width: 22%;
+  height: 3rpx;
+  background: rgba(31, 41, 55, 0.45);
+  display: none;
+}
+
+.pet__whisker--left { left: -12%; transform: rotate(-6deg); }
+.pet__whisker--right { right: -12%; transform: rotate(6deg); }
+
+.pet--cat .pet__whisker,
+.pet--fox .pet__whisker,
+.pet--hamster .pet__whisker { display: block; }
+
+/* ══════════════════════════════════════════════════════
+   院子场景
+   ══════════════════════════════════════════════════════ */
+.yard-wrap {
+  position: relative;
+}
+
+.yard {
+  position: relative;
+  height: 560rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  box-shadow: 0 10rpx 30rpx rgba(15, 23, 42, 0.12);
+}
+
+.yard__sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #87ceeb 0%, #e0f2fe 70%);
+}
+
+.yard--sunset .yard__sky { background: linear-gradient(180deg, #f97316 0%, #fde68a 70%, #fff7ed 100%); }
+.yard--rainbow .yard__sky { background: linear-gradient(180deg, #93c5fd 0%, #c4b5fd 70%, #ede9fe 100%); }
+.yard--night .yard__sky { background: linear-gradient(180deg, #1e1b4b 0%, #312e81 75%, #4338ca 100%); }
+.yard--snowy .yard__sky { background: linear-gradient(180deg, #cbd5e1 0%, #f1f5f9 70%); }
+
+.yard__sun {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fffde7, #facc15 65%, #f59e0b 100%);
+  box-shadow: 0 0 70rpx rgba(250, 204, 21, 0.65);
+}
+
+.yard--night .yard__sun { display: none; }
+.yard--snowy .yard__sun { background: radial-gradient(circle at 34% 32%, #ffffff, #e2e8f0); box-shadow: 0 0 40rpx rgba(226, 232, 240, 0.8); }
+
+.yard__moon {
+  position: absolute;
+  top: 9%;
+  right: 14%;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #f8fafc;
+  box-shadow: 0 0 50rpx rgba(248, 250, 252, 0.55);
+  display: none;
+}
+
+.yard--night .yard__moon { display: block; }
+
+.yard--night .yard__moon::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  top: -6%;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #1e1b4b;
+}
+
+.yard__rainbow {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 240rpx;
+  height: 120rpx;
+  margin-left: -120rpx;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow:
+    0 0 0 16rpx #ef4444,
+    0 0 0 32rpx #f59e0b,
+    0 0 0 48rpx #22c55e,
+    0 0 0 64rpx #3b82f6;
+  opacity: 0;
+}
+
+.yard--rainbow .yard__rainbow { opacity: 0.5; }
+
+.yard__cloud {
+  position: absolute;
+  width: 120rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.yard__cloud::after {
+  content: '';
+  position: absolute;
+  left: 24%;
+  top: -26rpx;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.yard__cloud--1 { top: 12%; left: 8%; }
+.yard__cloud--2 { top: 22%; left: 42%; transform: scale(0.8); opacity: 0.85; }
+.yard__cloud--3 { top: 6%; left: 62%; transform: scale(0.6); opacity: 0.7; }
+
+.yard--night .yard__cloud { background: rgba(226, 232, 240, 0.35); }
+
+.yard__hill {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 28%;
+  height: 140rpx;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: #86efac;
+  opacity: 0.85;
+}
+
+.yard__hill--far {
+  left: 12%;
+  right: 20%;
+  bottom: 32%;
+  height: 110rpx;
+  background: #a7f3d0;
+  opacity: 0.7;
+}
+
+.yard--snowy .yard__hill { background: #e2e8f0; }
+.yard--snowy .yard__hill--far { background: #f8fafc; }
+.yard--night .yard__hill { background: #166534; opacity: 0.9; }
+.yard--night .yard__hill--far { background: #15803d; }
+
+.yard__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #15803d 100%);
+}
+
+.yard--snowy .yard__ground { background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); }
+.yard--night .yard__ground { background: linear-gradient(180deg, #15803d 0%, #14532d 100%); }
+
+.yard__tree {
+  position: absolute;
+  right: 6%;
+  bottom: 26%;
+  width: 110rpx;
+  height: 210rpx;
+}
+
+.yard__tree-trunk {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 22rpx;
+  height: 96rpx;
+  margin-left: -11rpx;
+  border-radius: 8rpx;
+  background: #92400e;
+}
+
+.yard__tree-crown {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 108rpx;
+  height: 120rpx;
+  margin-left: -54rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #4ade80, #16a34a 70%);
+}
+
+.yard--snowy .yard__tree-crown { background: radial-gradient(circle at 34% 30%, #ffffff, #cbd5e1 70%); }
+.yard--night .yard__tree-crown { background: radial-gradient(circle at 34% 30%, #22c55e, #14532d 70%); }
+
+.yard__house {
+  position: absolute;
+  left: 5%;
+  bottom: 26%;
+  width: 190rpx;
+  height: 190rpx;
+}
+
+.yard__house-roof {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin-left: -95rpx;
+  border-left: 95rpx solid transparent;
+  border-right: 95rpx solid transparent;
+  border-bottom: 86rpx solid #dc2626;
+}
+
+.yard__house-body {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 168rpx;
+  height: 112rpx;
+  margin-left: -84rpx;
+  border-radius: 6rpx;
+  background: #fef3c7;
+  box-shadow: inset 0 -8rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.yard__house-door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 48rpx;
+  height: 66rpx;
+  margin-left: -24rpx;
+  border-radius: 12rpx 12rpx 0 0;
+  background: #92400e;
+}
+
+.yard__house-window {
+  position: absolute;
+  top: 18rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 6rpx;
+  background: #7dd3fc;
+  box-shadow: inset 0 0 0 5rpx #f59e0b;
+}
+
+.yard__house-window--left { left: 16rpx; }
+.yard__house-window--right { right: 16rpx; }
+
+.yard__fence {
+  position: absolute;
+  left: 50%;
+  bottom: 27%;
+  display: flex;
+  gap: 12rpx;
+  transform: translateX(-50%);
+}
+
+.yard__fence-bar {
+  width: 14rpx;
+  height: 78rpx;
+  border-radius: 6rpx 6rpx 0 0;
+  background: #b45309;
+  box-shadow: inset -3rpx 0 6rpx rgba(0, 0, 0, 0.18);
+}
+
+/* ── 宠物站位 ── */
+.yard__pet {
+  position: absolute;
+  left: 50%;
+  bottom: 14rpx;
+  width: 230rpx;
+  margin-left: -115rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.yard__pet:active {
+  transform: scale(0.96);
+}
+
+.yard__shadow {
+  width: 150rpx;
+  height: 24rpx;
+  margin-top: -14rpx;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(15, 23, 42, 0.3) 0%, rgba(15, 23, 42, 0) 72%);
+}
+
+.yard__name {
+  margin-top: 10rpx;
+  padding: 4rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #334155;
+}
+
+.yard__deco {
+  position: absolute;
+  right: 18rpx;
+  bottom: 40rpx;
+  font-size: 34rpx;
+}
+
+.yard__deco--crown {
+  right: auto;
+  left: 50%;
+  top: 4rpx;
+  margin-left: -18rpx;
+  bottom: auto;
+}
+
+.yard-toast {
+  position: absolute;
+  left: 50%;
+  top: 24rpx;
+  transform: translateX(-50%);
+  max-width: 86%;
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 24rpx;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════
+   状态面板 / 操作面板
+   ══════════════════════════════════════════════════════ */
+.empty-title {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pet-info__name {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pet-info__mood {
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #f472b6;
+}
+
+.mt-small {
+  margin-top: 24rpx;
+}
+
+.pet-bar__label {
+  font-size: 24rpx;
+  color: #ec4899;
+  font-weight: 600;
+}
+
+.progress__bar--heart {
+  background: linear-gradient(90deg, #fb7185, #ec4899);
+}
+
+.pet-bar__hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+.pet-bars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.pet-bars__item {
+  width: 48%;
+  margin-bottom: 18rpx;
+}
+
+.pet-bars__label {
+  font-size: 20rpx;
+  color: #64748b;
+}
+
+.pet-bars__value {
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+.pet-bars__track {
+  margin-top: 6rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.pet-bars__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  transition: width 0.4s ease;
+}
+
+.actions-row {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 24rpx;
+}
+
+.action-chip {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 22rpx;
+  background: #ffffff;
+  color: #475569;
+  font-size: 26rpx;
+  font-weight: 600;
+  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.06);
+}
+
+.action-chip:active {
+  transform: scale(0.96);
+}
+
+.action-chip--orange.action-chip--on { background: #fb923c; color: #ffffff; }
+.action-chip--blue.action-chip--on { background: #38bdf8; color: #ffffff; }
+.action-chip--violet.action-chip--on { background: #a78bfa; color: #ffffff; }
+.action-chip--off { background: #f1f5f9; color: #cbd5e1; }
+
+/* ── 食物 / 饮品行 ── */
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 22rpx;
+  margin-bottom: 14rpx;
+  border-radius: 22rpx;
+  background: #fff7ed;
+}
+
+.shop-item--blue { background: #f0f9ff; }
+.shop-item:active { transform: scale(0.98); }
+.shop-item--off { opacity: 0.45; }
+
+.shop-item__icon {
+  font-size: 44rpx;
+}
+
+.shop-item__name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.shop-item__desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #94a3b8;
+}
+
+.shop-item__cost {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #b45309;
+}
+
+/* ── 装饰 / 环境格子 ── */
+.deco-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.deco {
+  width: 31%;
+  padding: 20rpx 10rpx;
+  margin-bottom: 16rpx;
+  border-radius: 22rpx;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.deco:active { transform: scale(0.96); }
+.deco--off { opacity: 0.5; }
+
+.deco__icon {
+  display: block;
+  font-size: 40rpx;
+}
+
+.deco__name {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #334155;
+}
+
+.deco__cost {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+.deco__swatch {
+  width: 76rpx;
+  height: 76rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.deco__swatch--sunny { background: linear-gradient(180deg, #87ceeb, #e0f2fe); }
+.deco__swatch--sunset { background: linear-gradient(180deg, #f97316, #fde68a); }
+.deco__swatch--rainbow { background: linear-gradient(180deg, #93c5fd, #c4b5fd); }
+.deco__swatch--night { background: linear-gradient(180deg, #1e1b4b, #4338ca); }
+.deco__swatch--snowy { background: linear-gradient(180deg, #cbd5e1, #f1f5f9); }
+
+/* ── 领养 ── */
+.pet-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.pet-pick {
+  width: 31%;
+  padding: 24rpx 10rpx;
+  margin-bottom: 20rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pet-pick:active { transform: scale(0.97); }
+
+.pet-pick__name {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pet-pick__cost {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #d97706;
+}
+
+.pet-pick__cost--free { color: #16a34a; }
+
+.adopt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.adopt-card__name {
+  margin-top: 18rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.adopt-card__cost {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #d97706;
+}
+
+.adopt-card__input {
+  width: 100%;
+  margin-top: 22rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 20rpx;
+  background: #f1f5f9;
+  font-size: 28rpx;
+  color: #0f172a;
+  text-align: center;
+}
+
+.empty {
+  padding: 60rpx 30rpx;
+}

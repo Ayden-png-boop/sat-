@@ -1,0 +1,252 @@
+/* ── 账号卡 ─────────────────────────────────────────── */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 32rpx 28rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 55%, #7dd3fc 100%);
+  box-shadow: 0 12rpx 32rpx rgba(2, 132, 199, 0.22);
+}
+
+.account__avatar {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 4rpx rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.account__avatar-text {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.account__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.account__name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.account__name {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.account__role {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.account__meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.account__coins {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #fffbeb;
+}
+
+.profile-sync {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #0ea5e9;
+}
+
+/* ── 未登录提示 ─────────────────────────────────────── */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 22rpx 26rpx;
+  border-radius: 24rpx;
+  background: #fffbeb;
+  border: 2rpx solid #fde68a;
+}
+
+.notice__text {
+  flex: 1;
+  font-size: 24rpx;
+  color: #b45309;
+  line-height: 1.5;
+}
+
+.notice__action {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #d97706;
+  white-space: nowrap;
+}
+
+/* ── 统计 ───────────────────────────────────────────── */
+.stats {
+  margin-top: 20rpx;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat__num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #0284c7;
+  line-height: 1.2;
+}
+
+.stat__label {
+  font-size: 22rpx;
+  color: #94a3b8;
+  margin-top: 6rpx;
+}
+
+/* ── 每日目标 ───────────────────────────────────────── */
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.goal-chip {
+  width: 72rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.goal-chip--on {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 6rpx 14rpx rgba(2, 132, 199, 0.25);
+}
+
+/* ── 近 7 天柱状图 ──────────────────────────────────── */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+
+.bars__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bars__value {
+  font-size: 20rpx;
+  color: #0284c7;
+  font-weight: 600;
+  height: 28rpx;
+  line-height: 28rpx;
+}
+
+.bars__track {
+  width: 100%;
+  height: 150rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #f1f5f9;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.bars__fill {
+  width: 100%;
+  border-radius: 12rpx 12rpx 0 0;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  transition: height 0.4s ease;
+}
+
+.bars__label {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+/* ── 功能入口 ───────────────────────────────────────── */
+.entry-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.entry {
+  width: 48.5%;
+  margin-bottom: 20rpx;
+  padding: 24rpx 22rpx;
+  border-radius: 24rpx;
+  background: #f8fafc;
+  border-left: 8rpx solid #38bdf8;
+}
+
+.entry:active {
+  transform: scale(0.97);
+}
+
+.entry--blue { border-left-color: #38bdf8; }
+.entry--amber { border-left-color: #fbbf24; }
+.entry--violet { border-left-color: #a78bfa; }
+.entry--rose { border-left-color: #fb7185; }
+.entry--cyan { border-left-color: #22d3ee; }
+.entry--gold {
+  border-left-color: #f59e0b;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+}
+
+.entry__icon {
+  display: block;
+  font-size: 40rpx;
+  line-height: 1.2;
+}
+
+.entry__title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 10rpx;
+}
+
+.entry__desc {
+  display: block;
+  font-size: 22rpx;
+  color: #94a3b8;
+  margin-top: 6rpx;
+}
