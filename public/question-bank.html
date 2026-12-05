@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT 题库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;background:#F0F7FF;min-height:100vh;color:#1e293b}
+
+/* Header */
+.hd{background:linear-gradient(135deg,#3b82f6,#6366f1);padding:28px 20px 32px;color:#fff;text-align:center;position:sticky;top:0;z-index:10;box-shadow:0 4px 20px rgba(99,102,241,.3)}
+.hd h1{font-size:24px;font-weight:700;margin-bottom:4px}
+.hd p{font-size:13px;opacity:.85}
+
+/* Container */
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 100px}
+
+/* Section */
+.sec-title{display:flex;align-items:center;gap:8px;margin:28px 0 14px;font-size:15px;font-weight:600;color:#475569}
+.sec-title:first-child{margin-top:8px}
+.sec-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* Card grid */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:540px){.grid{grid-template-columns:1fr 1fr}}
+
+/* Card */
+.card{background:#fff;border-radius:16px;padding:18px;cursor:pointer;border:2px solid transparent;transition:all .22s;box-shadow:0 1px 6px rgba(0,0,0,.04);position:relative;overflow:hidden}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:#bfdbfe}
+.card:active{transform:scale(.97)}
+.card.active{border-color:#3b82f6;background:#eff6ff}
+.card.active::after{content:'✓';position:absolute;top:10px;right:10px;width:22px;height:22px;background:#3b82f6;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.card-name{font-size:15px;font-weight:600;color:#1e293b;line-height:1.3}
+.card-desc{font-size:12px;color:#64748b;line-height:1.6;margin-bottom:12px}
+.card-bot{display:flex;align-items:center;justify-content:space-between}
+.card-count{font-size:12px;color:#94a3b8}
+.card-tag{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500}
+
+/* Tags */
+.t1{background:#dcfce7;color:#16a34a}
+.t2{background:#dbeafe;color:#2563eb}
+.t3{background:#fef3c7;color:#d97706}
+.t4{background:#f3e8ff;color:#7c3aed}
+.t5{background:#ffe4e6;color:#e11d48}
+
+/* Icon bg */
+.i1{background:#dcfce7}.i2{background:#dbeafe}.i3{background:#fef3c7}.i4{background:#f3e8ff}.i5{background:#ffe4e6}
+
+/* Bottom bar */
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;z-index:20;transform:translateY(100%);transition:transform .3s}
+.bar.show{transform:translateY(0)}
+.bar-info{font-size:13px;color:#64748b}
+.bar-info b{color:#3b82f6}
+.bar-btn{padding:10px 28px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.bar-btn:hover{box-shadow:0 4px 16px rgba(99,102,241,.4);transform:scale(1.03)}
+.bar-btn:active{transform:scale(.96)}
+
+/* Toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);background:rgba(15,23,42,.85);color:#fff;padding:18px 32px;border-radius:16px;font-size:14px;z-index:100;opacity:0;transition:all .3s;pointer-events:none;text-align:center;backdrop-filter:blur(8px)}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <h1>📚 SAT 题库</h1>
+  <p>选择题库开始背单词 · 由易到难逐步提升</p>
+</div>
+
+<div class="wrap" id="wrap"></div>
+
+<div class="bar" id="bar">
+  <div class="bar-info">已选 <b id="selCount">0</b> 个题库 · 共 <b id="selWords">0</b> 词</div>
+  <button class="bar-btn" onclick="startLearn()">开始背单词 →</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 题库数据 =====
+const BANKS = [
+  // ── 基础保底词 ──
+  { sec:'基础保底词', color:'#16a34a', items:[
+    { id:'b1', name:'SAT 基础必备词', desc:'最基础的高频词汇，掌握后能读懂文章大意', icon:'🌱', count:80, tag:'入门', tc:'t1', ic:'i1',
+      words:['abandon','ability','achieve','acquire','adapt','adequate','adjust','admire','advocate','affect','afford','agree','alarm','allow','ancient','announce','appear','apply','approach','approve','argue','arrange','attempt','attract','avoid','balance','basic','benefit','blame','border','bother','brilliant','budget','burden','capable','capture','career','careful','celebrate','challenge','character','charge','cheap','choose','circumstance','claim','classic','climate','collapse','combine','comfort','command','comment','communicate','community','compare','compete','complain','complex','concern','conclude','conduct','confident','confirm','confuse','connect','conscious','consequence','consider','consist','constant','construct','contain','content','context','continue','contribute','control','controversy','convenient','convince','cooperate','correct','create','critical','culture','curious','current']},
+
+    // ── SAT高频核心词 ──
+    { id:'b2', name:'SAT 高频核心 150 词', desc:'历年真题高频出现的核心词汇，必背', icon:'⭐', count:150, tag:'基础', tc:'t2', ic:'i2',
+      words:['abrupt','abstract','abundant','accelerate','accessible','accommodate','accomplish','accumulate','accurate','acknowledge','adapt','adequate','adhere','adjacent','advocate','aesthetic','affection','aggregate','agitate','allocate','ambiguous','ample','analogy','anticipate','apparatus','apparent','appease','arbitrary','articulate','ascertain','assert','assimilate','assume','assure','attain','attribute','authentic','authorize','automate','avarice','avert','avid','axiom','banal','benevolent','bias','bolster','brief','bulk','candid','capricious','catalyst','caustic','chronicle','coerce','cogent','coherent','coincide','collaborate','commence','complement','comply','concede','conceive','concurrent','conform','congenial','conjecture','conspicuous','contemplate','contend','contingent','contradict','contrive','converge','convey','conviction','cordial','correlate','corroborate','counterfeit','culminate','cumulative','debilitate','deceive','decree','deduce','deficient','deliberate','delineate','demur','depict','deplete','deploy','depreciate','derive','designate','desolate','deter','detrimental','deviate','devise','devote','diffident','diligent','diminish','discern','disclose','discreet','discrepancy','discrete','disdain','disguise','disillusion','dismantle','dismiss','disparage','disperse','displace','disposition','disregard','disrupt','dissipate','dissolve','distinct','distort','distribute','diverge','divert','doctrine','document','domain','dominate','draft','drastic','dubious','dwell','elaborate','elicit','eloquent','elusive','emancipate','embed','embrace','emerge','eminent','emit','empirical','emulate','enable','encompass','endorse','endure','enforce','engage','engender','enhance','enigma','enlighten','ensue','entail','enterprise','entice','entity','enumerate','envision','epitome','equivocal','eradicate','erode','erratic','escalate','espouse','essence','evade','evoke','exacerbate','exalt','exceed','excerpt','exclaim','exclude','exemplify','exempt','exert','exile','expedite','explicit','exploit','expose','expound','extenuate','extinct','extol','extraneous','exuberant','fabricate','facilitate','fallacy','fathom','feasible','fervent','fickle','fluctuate','fluent','forbid','forfeit','forge','formidable','forsake','foster','fragile','frantic','frugal','futile']},
+  ]},
+
+  // ── 熟词僻义专项 ──
+  { sec:'熟词僻义专项', color:'#d97706', items:[
+    { id:'c1', name:'熟词僻义 100 词', desc:'常见单词的生僻含义，SAT 最爱考的陷阱', icon:'🎭', count:100, tag:'进阶', tc:'t3', ic:'i3',
+      words:['address','affected','appreciate','art','assume','attendant','becoming','bill','blue','bond','bound','bridge','brother','button','capital','cash','catch','champion','charge','check','chest','child','club','coin','company','condition','court','cover','crop','current','date','deck','develop','difficult','dish','doctor','door','double','draft','draw','drink','drive','engage','enter','even','exercise','face','fair','fall','field','figure','fine','firm','flag','flat','floor','fly','follow','force','form','free','function','fund','game','grade','ground','guard','harbor','head','hold','house','interest','issue','key','land','last','lead','letter','level','light','line','long','mark','matter','mayor','meet','mine','move','note','object','observe','office','operate','paper','park','party','place','point','press','produce','project','promise','race','raise','read','realize','reason','relief','rest','ring','room','rule','school','second','serve','settle','sign','sound','spring','stage','stand','state','step','stock','story','study','subject','support','table','teach','tell','tender','term','tick','touch','trade','train','travel','try','turn','value','verse','view','vote','want','way','wear','will','wind','word','work','yield']},
+  ]},
+
+  // ── 学科主题词汇 ──
+  { sec:'学科主题词汇', color:'#7c3aed', items:[
+    { id:'d1', name:'自然科学词汇 120 词', desc:'生物、化学、物理等理科文章高频词', icon:'🔬', count:120, tag:'进阶', tc:'t4', ic:'i4',
+      words:['absorb','accelerate','acid','adapt','aggregate','algorithm','allele','amino','amplitude','anatomy','asteroid','atom','bacteria','biosphere','catalyst','cell','chromosome','circuit','climate','compound','condense','conduction','conservation','corrosion','crystal','current','decay','decompose','density','diffusion','dynamics','ecology','ecosystem','electron','element','emit','energy','enzyme','equation','erode','evolution','exothermic','experiment','fission','flora','force','formula','fossil','frequency','fusion','genome','glacier','gravity','habitat','hypothesis','inertia','isotope','kinetic','laboratory','magnet','mass','matter','molecule','mutation','nucleus','nutrient','organism','osmosis','oxide','particle','photosynthesis','physics','polymer','population','precipitate','predator','protein','radiation','reactant','receptor','recombine','replicate','residue','respiration','species','spectrum','stimulus','strata','synthesis','taxonomy','tissue','tro

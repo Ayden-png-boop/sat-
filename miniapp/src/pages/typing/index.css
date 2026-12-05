@@ -1,0 +1,220 @@
+/* ── 开始页 ── */
+.game-hero {
+  padding: 40rpx 30rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 60%, #e0f2fe 100%);
+  box-shadow: 0 10rpx 30rpx rgba(245, 158, 11, 0.16);
+  text-align: center;
+}
+
+.game-hero__icon {
+  display: block;
+  font-size: 84rpx;
+  line-height: 1.2;
+}
+
+.game-hero__title {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.game-hero__desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #a16207;
+}
+
+.rule {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* ── 游戏顶栏 ── */
+.game-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 26rpx;
+  border-radius: 26rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.06);
+}
+
+.game-bar__cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-bar__cell--right {
+  align-items: flex-end;
+}
+
+.game-bar__label {
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+.game-bar__value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.game-bar__value--low {
+  color: #ef4444;
+}
+
+.progress__bar--amber {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+/* ── 题干 ── */
+.question-card {
+  text-align: center;
+  padding: 40rpx 30rpx;
+}
+
+.question-card__hint {
+  display: block;
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.question-card__meaning {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.question-card__speak {
+  display: inline-block;
+  margin-top: 22rpx;
+  padding: 10rpx 26rpx;
+  border-radius: 999rpx;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 24rpx;
+}
+
+/* ── 选项 ── */
+.options {
+  margin-top: 24rpx;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 26rpx 24rpx;
+  margin-bottom: 18rpx;
+  border-radius: 24rpx;
+  border: 4rpx solid #e2e8f0;
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.option:active {
+  transform: scale(0.98);
+}
+
+.option--right {
+  border-color: #4ade80;
+  background: #f0fdf4;
+}
+
+.option--wrong {
+  border-color: #f87171;
+  background: #fef2f2;
+}
+
+.option--dim {
+  opacity: 0.55;
+}
+
+.option__label {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 24rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.option__text {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.option__mark {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+/* ── 反馈 ── */
+.feedback {
+  margin-top: 20rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+}
+
+.feedback--wrong {
+  background: #fef2f2;
+  border: 2rpx solid #fecaca;
+}
+
+.feedback__title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.feedback__explain {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #b91c1c;
+  line-height: 1.6;
+}
+
+/* ── 结算 ── */
+.result-card {
+  text-align: center;
+  padding: 60rpx 34rpx;
+}
+
+.result-card__icon {
+  display: block;
+  font-size: 96rpx;
+  line-height: 1.2;
+}
+
+.result-card__title {
+  display: block;
+  margin: 16rpx 0 12rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.result-card__title--warn {
+  color: #f97316;
+}

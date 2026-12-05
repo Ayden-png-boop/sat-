@@ -1,0 +1,149 @@
+.bank-head {
+  border-radius: 28rpx;
+  padding: 30rpx;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  box-shadow: 0 10rpx 26rpx rgba(99, 102, 241, 0.25);
+}
+
+.bank-head__title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.bank-head__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #e9d5ff;
+  line-height: 1.6;
+}
+
+.bank-head__now {
+  display: block;
+  margin-top: 18rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 24rpx;
+}
+
+.bank-card {
+  margin-top: 22rpx;
+  padding: 26rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.06);
+  border: 4rpx solid transparent;
+}
+
+.bank-card--active {
+  border-color: #818cf8;
+  box-shadow: 0 10rpx 24rpx rgba(99, 102, 241, 0.22);
+}
+
+.bank-card:active {
+  transform: scale(0.985);
+}
+
+.bank-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.bank-card__icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  flex-shrink: 0;
+}
+
+.bank-card__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.bank-card__name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bank-card__tag {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.bank-card__current {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.bank-card__desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.bank-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #94a3b8;
+}
+
+.bank-card__percent {
+  margin-left: auto;
+  font-weight: 700;
+  color: #0ea5e9;
+}
+
+.paper-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  margin-top: 24rpx;
+  padding: 26rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #fffbeb, #fff7ed);
+  border: 2rpx solid #fde68a;
+}
+
+.paper-entry__icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+}
+
+.paper-entry__go {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #d97706;
+}

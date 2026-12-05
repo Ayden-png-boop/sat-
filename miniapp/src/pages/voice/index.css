@@ -1,0 +1,138 @@
+.modes {
+  display: flex;
+  gap: 16rpx;
+}
+
+.mode {
+  flex: 1;
+  padding: 24rpx 20rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+}
+
+.mode--on {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.mode__title {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.mode__desc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.hero {
+  margin-top: 8rpx;
+  padding: 36rpx 28rpx;
+  border-radius: 28rpx;
+  background: #e0f2fe;
+  text-align: center;
+}
+
+.hero__title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.hero__desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #0284c7;
+}
+
+.stage {
+  margin-top: 24rpx;
+  padding: 36rpx 28rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 24rpx rgba(14, 165, 233, 0.08);
+  text-align: center;
+}
+
+.stage__emoji {
+  display: block;
+  font-size: 72rpx;
+  line-height: 1.2;
+}
+
+.stage__word {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 52rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.stage__sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #64748b;
+}
+
+.stage__meaning {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+
+.actions .btn {
+  flex: 1;
+}
+
+.stack {
+  margin-top: 20rpx;
+}
+
+.stack .btn + .btn {
+  margin-top: 16rpx;
+}
+
+.miss-item {
+  margin-top: 16rpx;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #e2e8f0;
+}
+
+.miss-item__word {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.miss-item__phonetic {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #94a3b8;
+}
+
+.miss-item__meaning {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 26rpx;
+  color: #334155;
+}

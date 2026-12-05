@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AYDEN AI PlayWorld 玩转单词，探索世界">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0F9FF"/>
+      <stop offset="1" stop-color="#E7FBFF"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="globeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7DD3FC"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="headGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <path id="star" d="M0,-12 C1.6,-4.5 4.5,-1.6 12,0 C4.5,1.6 1.6,4.5 0,12 C-1.6,4.5 -4.5,1.6 -12,0 C-4.5,-1.6 -1.6,-4.5 0,-12 Z"/>
+  </defs>
+
+  <!-- 圆角徽章底板 -->
+  <rect x="16" y="16" width="480" height="480" rx="104" fill="url(#bgGrad)" stroke="#BAE6FD" stroke-width="6"/>
+  <circle cx="256" cy="250" r="206" fill="url(#halo)"/>
+
+  <!-- 右侧：简约地球轮廓 -->
+  <g opacity="0.95">
+    <circle cx="378" cy="286" r="82" fill="url(#globeGrad)"/>
+    <ellipse cx="378" cy="286" rx="82" ry="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="5"/>
+    <ellipse cx="378" cy="286" rx="30" ry="82" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="5"/>
+    <path d="M302 250 q76 -26 152 0" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5"/>
+    <path d="M302 322 q76 26 152 0" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5"/>
+  </g>
+
+  <!-- 左侧：飞舞的彩色字母卡片 -->
+  <g>
+    <g transform="rotate(-16 128 207)">
+      <rect x="92" y="180" width="72" height="54" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="5"/>
+      <text x="128" y="217" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#2563EB">A</text>
+    </g>
+    <g transform="rotate(13 104 283)">
+      <rect x="68" y="256" width="72" height="54" rx="14" fill="#FEF3C7" stroke="#FBBF24" stroke-width="5"/>
+      <text x="104" y="293" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#D97706">B</text>
+    </g>
+    <g transform="rotate(-8 140 355)">
+      <rect x="104" y="328" width="72" height="54" rx="14" fill="#CFFAFE" stroke="#22D3EE" stroke-width="5"/>
+      <text x="140" y="365" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#0891B2">C</text>
+    </g>
+  </g>
+
+  <!-- 中间：明亮友好的小机器人 -->
+  <g>
+    <rect x="242" y="116" width="8" height="30" rx="4" fill="#94A3B8"/>
+    <circle cx="246" cy="110" r="12" fill="#FBBF24"/>
+    <circle cx="176" cy="196" r="14" fill="#38BDF8"/>
+    <circle cx="316" cy="196" r="14" fill="#38BDF8"/>
+    <rect x="186" y="140" width="120" height="112" rx="38" fill="url(#headGrad)" stroke="#38BDF8" stroke-width="7"/>
+    <circle cx="222" cy="188" r="12" fill="#0F172A"/>
+    <circle cx="270" cy="188" r="12" fill="#0F172A"/>
+    <circle cx="226" cy="184" r="4" fill="#FFFFFF"/>
+    <circle cx="274" cy="184" r="4" fill="#FFFFFF"/>
+    <ellipse cx="205" cy="214" rx="11" ry="7" fill="#FCA5A5" opacity="0.8"/>
+    <ellipse cx="287" cy="214" rx="11" ry="7" fill="#FCA5A5" opacity="0.8"/>
+    <path d="M232 214 q14 16 28 0" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+    <rect x="196" y="262" width="100" height="96" rx="32" fill="url(#bodyGrad)"/>
+    <rect x="176" y="278" width="22" height="42" rx="11" fill="#FBBF24"/>
+    <rect x="294" y="278" width="22" height="42" rx="11" fill="#FBBF24"/>
+    <circle cx="246" cy="308" r="23" fill="#FFFFFF" fill-opacity="0.9"/>
+    <path d="M240 298 l17 10 -17 10 z" fill="#0EA5E9"/>
+    <rect x="204" y="356" width="34" height="18" rx="9" fill="#0EA5E9"/>
+    <rect x="254" y="356" width="34" height="18" rx="9" fill="#0EA5E9"/>
+  </g>
+
+  <!-- 环绕星光 -->
+  <g>
+    <use href="#star" transform="translate(172 112) scale(1)" fill="#FBBF24"/>
+    <use href="#star" transform="translate(330 140) scale(0.7)" fill="#22D3EE"/>
+    <use href="#star" transform="translate(404 186) scale(0.85)" fill="#FBBF24"/>
+    <use href="#star" transform="translate(94 152) scale(0.6)" fill="#22D3EE"/>
+    <use href="#star" transform="translate(440 358) scale(0.6)" fill="#22D3EE"/>
+    <use href="#star" transform="translate(148 410) scale(0.7)" fill="#FBBF24"/>
+  </g>
+
+  <!-- 品牌文字 -->
+  <text x="256" y="438" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#0F172A">AYDEN AI PlayWorld</text>
+  <text x="256" y="474" font-family="Verdana, Arial, Helvetica, sans-serif" font-size="22" text-anchor="middle" fill="#0284C7">玩转单词 · 探索世界</text>
+</svg>

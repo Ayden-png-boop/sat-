@@ -1,0 +1,135 @@
+.wrong-head {
+  border-radius: 28rpx;
+  padding: 30rpx;
+  background: linear-gradient(135deg, #fb7185, #f43f5e);
+  box-shadow: 0 10rpx 26rpx rgba(244, 63, 94, 0.22);
+}
+
+.wrong-head__title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.wrong-head__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #ffe4e6;
+  line-height: 1.6;
+}
+
+.wrong-head__count {
+  display: inline-block;
+  margin-top: 18rpx;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.wrong-item {
+  margin-top: 22rpx;
+  padding: 26rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.06);
+  border-left: 8rpx solid #fb7185;
+}
+
+.wrong-item__line {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+
+.wrong-item__word {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-all;
+}
+
+.wrong-item__phonetic {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.wrong-item__meaning {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 27rpx;
+  color: #0284c7;
+  line-height: 1.6;
+}
+
+.wrong-item__example {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.wrong-item__actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+.wrong-item__btn {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 18rpx;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 24rpx;
+}
+
+.wrong-item__btn--speak {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.wrong-item__btn--ok {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wrong-item__btn:active {
+  opacity: 0.85;
+}
+
+.wrong-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 30rpx;
+  text-align: center;
+}
+
+.wrong-empty__icon {
+  font-size: 68rpx;
+}
+
+.wrong-empty__title {
+  margin-top: 16rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.wrong-empty__desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.center {
+  text-align: center;
+}
