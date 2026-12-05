@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { User, Pet } from '../types';
 import { SPRITES, SPRITE_SIZE, RENDER_BASE } from '../petSprites';
+import { PET_SKILLS, masteredCount, skillStatus, unlockSkill } from '../petSkills';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
@@ -17,18 +20,18 @@ const PET_TYPES = [
 ];
 
 const FOODS = [
-  { id: 'apple', name: '苹果', emoji: '🍎', cost: 5, hunger: 10, affection: 2 },
-  { id: 'fish', name: '小鱼干', emoji: '🐟', cost: 10, hunger: 20, affection: 5 },
-  { id: 'cake', name: '蛋糕', emoji: '🎂', cost: 15, hunger: 30, affection: 8 },
-  { id: 'steak', name: '牛排', emoji: '🥩', cost: 25, hunger: 45, affection: 12 },
-  { id: 'sushi', name: '寿司', emoji: '🍣', cost: 30, hunger: 50, affection: 15 },
+  { id: 'apple', name: '苹果', emoji: 'apple', cost: 5, hunger: 10, affection: 2 },
+  { id: 'fish', name: '小鱼干', emoji: 'fish', cost: 10, hunger: 20, affection: 5 },
+  { id: 'cake', name: '蛋糕', emoji: 'cake', cost: 15, hunger: 30, affection: 8 },
+  { id: 'steak', name: '牛排', emoji: 'beef', cost: 25, hunger: 45, affection: 12 },
+  { id: 'sushi', name: '寿司', emoji: 'sushi', cost: 30, hunger: 50, affection: 15 },
 ];
 
 const DRINKS = [
-  { id: 'water', name: '清水', emoji: '💧', cost: 3, thirst: 15, affection: 2 },
-  { id: 'milk', name: '牛奶', emoji: '🥛', cost: 8, thirst: 25, affection: 5 },
-  { id: 'juice', name: '果汁', emoji: '🧃', cost: 12, thirst: 35, affection: 8 },
-  { id: 'smoothie', name: '奶昔', emoji: '🥤', cost: 18, thirst: 45, affection: 12 },
+  { id: 'water', name: '清水', emoji: 'water', cost: 3, thirst: 15, affection: 2 },
+  { id: 'milk', name: '牛奶', emoji: 'milk', cost: 8, thirst: 25, affection: 5 },
+  { id: 'juice', name: '果汁', emoji: 'juice', cost: 12, thirst: 35, affection: 8 },
+  { id: 'smoothie', name: '奶昔', emoji: 'juice', cost: 18, thirst: 45, affection: 12 },
 ];
 
 const ENVIRONMENTS = [
@@ -73,7 +76,7 @@ function PetAvatar({ type, size = 120, mood = 'happy' }: { type: string; size?: 
         <img src={img} alt={type} draggable={false}
           className="w-full h-full object-contain select-none" style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.2))' }} />
         {mood === 'happy' && (
-          <div className="absolute -top-1 -right-1 text-sm animate-bounce">❤️</div>
+          <div className="absolute -top-1 -right-1 text-sm animate-bounce"><Icon name="heart" /></div>
         )}
       </div>
     );
@@ -88,7 +91,7 @@ function PetAvatar({ type, size = 120, mood = 'happy' }: { type: string; size?: 
         {renderPixels(data.sprite, data.palette)}
       </svg>
       {mood === 'happy' && (
-        <div className="absolute -top-1 -right-1 text-sm animate-bounce">❤️</div>
+        <div className="absolute -top-1 -right-1 text-sm animate-bounce"><Icon name="heart" /></div>
       )}
     </div>
   );
@@ -136,7 +139,7 @@ function YardScene({ pet, env, onPetClick }: { pet: Pet; env: typeof ENVIRONMENT
       {/* 地面装饰 */}
       {pet.decorations.includes('flower') && (
         <div className="absolute right-24" style={{ bottom: 88 }}>
-          <div className="text-2xl">🌸</div>
+          <div className="text-2xl"><Icon name="flower" /></div>
         </div>
       )}
     </div>
@@ -216,13 +219,13 @@ export default function PetPage({ user, updateUser }: Props) {
     };
     checkLevelUp(newPet);
     updateUser({ ...user, pet: newPet });
-    showMsg('摸摸头~ 好感+10 ❤️ (今日已互动)');
+    showMsg('摸摸头~ 好感+10 (今日已互动)');
   };
 
   const buyDecoration = (id: string, cost: number) => {
     if (!pet || user.coins < cost || pet.decorations.includes(id)) return;
     updateUser({ ...user, coins: user.coins - cost, pet: { ...pet, decorations: [...pet.decorations, id] } });
-    showMsg('购买装饰品成功！🎉');
+    showMsg('购买装饰品成功！');
   };
 
   const changeEnv = (envId: string, cost: number) => {
@@ -231,16 +234,16 @@ export default function PetPage({ user, updateUser }: Props) {
     // 已拥有：免费切换
     if (owned.includes(envId)) {
       updateUser({ ...user, pet: { ...pet, environment: envId } });
-      showMsg('环境已切换！✨');
+      showMsg('环境已切换！');
       return;
     }
     // 未拥有：先购买再切换
     if (user.coins < cost) {
-      showMsg(`金币不足，还需 🪙${cost - user.coins}`);
+      showMsg(`金币不足，还需 ${cost - user.coins} 金币`);
       return;
     }
     updateUser({ ...user, coins: user.coins - cost, pet: { ...pet, environment: envId, ownedEnvs: [...owned, envId] } });
-    showMsg('环境购买成功，已切换！✨');
+    showMsg('环境购买成功，已切换！');
   };
 
   // No pet
@@ -280,7 +283,7 @@ export default function PetPage({ user, updateUser }: Props) {
                   className="bg-white dark:bg-gray-800 rounded-2xl p-5 text-center shadow-sm hover:shadow-md transition-all active:scale-[0.97]">
                   <PetAvatar type={p.type} size={70} mood="happy" />
                   <p className="font-medium text-gray-700 dark:text-gray-200 mt-2">{p.name}</p>
-                  {p.cost > 0 && <p className="text-xs text-yellow-500 mt-0.5">🪙 {p.cost}</p>}
+                  {p.cost > 0 && <p className="text-xs text-yellow-500 mt-0.5"><Icon name="coins" /> {p.cost}</p>}
                   {p.cost === 0 && <p className="text-xs text-green-500 mt-0.5">免费</p>}
                 </button>
               ))}
@@ -345,9 +348,9 @@ export default function PetPage({ user, updateUser }: Props) {
             return (
               <>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-pink-500 font-medium">❤️ 好感值升级进度</span>
+                  <span className="text-xs text-pink-500 font-medium"><Icon name="heart" /> 好感值升级进度</span>
                   <span className="text-xs text-gray-400">
-                    {pet.level >= 5 ? '✨ 满级' : `${pet.affection} / ${curr}`}
+                    {pet.level >= 5 ? '满级' : `${pet.affection} / ${curr}`}
                   </span>
                 </div>
                 <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2.5">
@@ -367,7 +370,7 @@ export default function PetPage({ user, updateUser }: Props) {
         <div className="grid grid-cols-4 gap-2">
           <div>
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">🍖 饱食</span>
+              <span className="text-[10px] text-gray-400"><Icon name="drumstick" /> 饱食</span>
               <span className="text-[10px] text-gray-400">{pet.hunger}</span>
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
@@ -376,7 +379,7 @@ export default function PetPage({ user, updateUser }: Props) {
           </div>
           <div>
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">💧 水分</span>
+              <span className="text-[10px] text-gray-400"><Icon name="water" /> 水分</span>
               <span className="text-[10px] text-gray-400">{pet.thirst}</span>
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
@@ -385,7 +388,7 @@ export default function PetPage({ user, updateUser }: Props) {
           </div>
           <div>
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">😊 心情</span>
+              <span className="text-[10px] text-gray-400"><Icon name="smile" /> 心情</span>
               <span className="text-[10px] text-gray-400">{pet.happiness}</span>
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
@@ -394,7 +397,7 @@ export default function PetPage({ user, updateUser }: Props) {
           </div>
           <div>
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">❤️ 好感</span>
+              <span className="text-[10px] text-gray-400"><Icon name="heart" /> 好感</span>
               <span className="text-[10px] text-gray-400">{pet.affection}</span>
             </div>
             <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
@@ -404,31 +407,66 @@ export default function PetPage({ user, updateUser }: Props) {
         </div>
       </div>
 
+      {/* 陪学技能：掌握度解锁 */}
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-4">
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200"><Icon name="sparkles" /> 陪学技能</h3>
+          <span className="text-[10px] text-gray-400">掌握 {masteredCount(user)} 个词后解锁</span>
+        </div>
+        <p className="text-[11px] text-gray-400 mb-3">技能不只是装饰，要真学会才用得上。</p>
+        <div className="space-y-2">
+          {PET_SKILLS.map(skill => {
+            const status = skillStatus(user, skill);
+            return (
+              <div key={skill.id} className="flex items-center gap-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 p-3">
+                <span className="text-indigo-500"><Icon name={skill.icon} /></span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-gray-700 dark:text-gray-200">{skill.name}</p>
+                  <p className="text-[10px] text-gray-400">{skill.desc} · 需掌握 {skill.requiredMastered} 词</p>
+                </div>
+                {status === 'owned' ? (
+                  <span className="text-[10px] text-green-600 dark:text-green-400">已解锁</span>
+                ) : status === 'locked' ? (
+                  <span className="text-[10px] text-gray-400">再练 {Math.max(0, skill.requiredMastered - masteredCount(user))} 词</span>
+                ) : (
+                  <button
+                    onClick={() => { const updated = unlockSkill(user, skill); if (updated) { updateUser(updated); showMsg(`${skill.name} 解锁成功！`); } else showMsg(`金币不足，需要 ${skill.cost} 金币`); }}
+                    className="text-[10px] px-2 py-1 rounded-lg bg-indigo-500 text-white shrink-0"
+                  >
+                    学习 · {skill.cost}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Action Buttons */}
       <div className="grid grid-cols-4 gap-2">
         <button onClick={() => setPanel(panel === 'food' ? 'none' : 'food')}
           className={`py-3 rounded-xl text-sm font-medium transition-all active:scale-[0.96] ${
             panel === 'food' ? 'bg-orange-500 text-white shadow-md' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 shadow-sm'
           }`}>
-          🍖 喂食
+          <Icon name="drumstick" /> 喂食
         </button>
         <button onClick={() => setPanel(panel === 'drink' ? 'none' : 'drink')}
           className={`py-3 rounded-xl text-sm font-medium transition-all active:scale-[0.96] ${
             panel === 'drink' ? 'bg-blue-500 text-white shadow-md' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 shadow-sm'
           }`}>
-          💧 喂水
+          <Icon name="water" /> 喂水
         </button>
         <button onClick={petAnimal} disabled={!canInteract}
           className={`py-3 rounded-xl text-sm font-medium shadow-sm active:scale-[0.96] transition-all ${
             !canInteract ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300'
           }`}>
-          🤚 {!canInteract ? '已互动' : '互动'}
+          <Icon name="hand" /> {!canInteract ? '已互动' : '互动'}
         </button>
         <button onClick={() => setPanel(panel === 'shop' ? 'none' : 'shop')}
           className={`py-3 rounded-xl text-sm font-medium transition-all active:scale-[0.96] ${
             panel === 'shop' ? 'bg-purple-500 text-white shadow-md' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 shadow-sm'
           }`}>
-          🛍️ 商店
+          <Icon name="shopping-bag" /> 商店
         </button>
       </div>
 
@@ -445,7 +483,7 @@ export default function PetPage({ user, updateUser }: Props) {
                   <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{f.name}</p>
                   <p className="text-[11px] text-gray-400">饱食+{f.hunger} · 好感+{f.affection}</p>
                 </div>
-                <span className="text-xs font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/40 px-2 py-1 rounded-full">🪙{f.cost}</span>
+                <span className="text-xs font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/40 px-2 py-1 rounded-full"><Icon name="coins" />{f.cost}</span>
               </button>
             ))}
           </div>
@@ -464,7 +502,7 @@ export default function PetPage({ user, updateUser }: Props) {
                   <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{d.name}</p>
                   <p className="text-[11px] text-gray-400">解渴+{d.thirst} · 好感+{d.affection}</p>
                 </div>
-                <span className="text-xs font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/40 px-2 py-1 rounded-full">🪙{d.cost}</span>
+                <span className="text-xs font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/40 px-2 py-1 rounded-full"><Icon name="coins" />{d.cost}</span>
               </button>
             ))}
           </div>
@@ -478,12 +516,12 @@ export default function PetPage({ user, updateUser }: Props) {
             <h3 className="font-semibold text-gray-700 dark:text-gray-200 mb-3 text-sm">装饰品</h3>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: 'hat', name: '帽子', emoji: '🎩', cost: 30 },
-                { id: 'bow', name: '蝴蝶结', emoji: '🎀', cost: 20 },
-                { id: 'glasses', name: '眼镜', emoji: '👓', cost: 25 },
-                { id: 'scarf', name: '围巾', emoji: '🧣', cost: 35 },
-                { id: 'crown', name: '皇冠', emoji: '👑', cost: 80 },
-                { id: 'flower', name: '花朵', emoji: '🌸', cost: 15 },
+                { id: 'hat', name: '帽子', emoji: 'crown', cost: 30 },
+                { id: 'bow', name: '蝴蝶结', emoji: 'gift', cost: 20 },
+                { id: 'glasses', name: '眼镜', emoji: 'glasses', cost: 25 },
+                { id: 'scarf', name: '围巾', emoji: 'glasses', cost: 35 },
+                { id: 'crown', name: '皇冠', emoji: 'crown', cost: 80 },
+                { id: 'flower', name: '花朵', emoji: 'flower', cost: 15 },
               ].map(d => (
                 <button key={d.id} onClick={() => buyDecoration(d.id, d.cost)}
                   disabled={user.coins < d.cost || pet.decorations.includes(d.id)}
@@ -491,7 +529,7 @@ export default function PetPage({ user, updateUser }: Props) {
                   <span className="text-xl">{d.emoji}</span>
                   <p className="text-[11px] font-medium text-gray-600 dark:text-gray-300 mt-1">{d.name}</p>
                   <p className="text-[10px] text-gray-400">
-                    {pet.decorations.includes(d.id) ? '✓ 已有' : `🪙${d.cost}`}
+                    {pet.decorations.includes(d.id) ? '已有' : `金币${d.cost}`}
                   </p>
                 </button>
               ))}
@@ -513,7 +551,7 @@ export default function PetPage({ user, updateUser }: Props) {
                       className="w-full h-12 object-cover rounded-lg mb-1.5 select-none" />
                     <p className="text-[11px] font-medium text-gray-600 dark:text-gray-300">{e.name}</p>
                     <p className="text-[10px] text-gray-400">
-                      {pet.environment === e.id ? '✓ 当前' : owned ? '已拥有' : e.cost === 0 ? '免费' : `🪙${e.cost}`}
+                      {pet.environment === e.id ? '当前' : owned ? '已拥有' : e.cost === 0 ? '免费' : `金币${e.cost}`}
                     </p>
                   </button>
                 );

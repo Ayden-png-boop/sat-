@@ -18,12 +18,54 @@ export function getCurrentUser(): User | null {
 }
 
 export function saveCurrentUser(user: User) {
-  const users = getUsers();
-  const idx = users.findIndex(u => u.id === user.id);
-  if (idx >= 0) users[idx] = user;
-  else users.push(user);
-  saveUsers(users);
+  // 游客不进入账号列表（登录页不会看到"游客"账号），但仍写入当前会话以便刷新续学
+  if (!isGuest(user)) {
+    const users = getUsers();
+    const idx = users.findIndex(u => u.id === user.id);
+    if (idx >= 0) users[idx] = user;
+    else users.push(user);
+    saveUsers(users);
+  }
   localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+}
+
+/** 游客账号 id 前缀：游客数据只存当前会话，不进账号列表 */
+export function isGuest(user: User | null): boolean {
+  return !!user && user.id.startsWith('guest_');
+}
+
+/** 创建游客账号：可直接试学，进度暂存在本机 */
+export function createGuestUser(): User {
+  return {
+    id: `guest_${Date.now()}`,
+    username: '游客',
+    password: '',
+    coins: 0,
+    learnedWords: [],
+    wrongWords: [],
+    dailyStats: [],
+    dailyGoal: 20,
+    dailyTimeGoal: 0,
+    todayLearnedWords: [],
+    todayStudyMinutes: 0,
+    pet: null,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** 注册时把游客的学习数据迁移到正式账号，保留正式账号的 id/用户名/注册时间 */
+export function applyGuestProgress(formal: User, guest: User): User {
+  if (!isGuest(guest)) return formal;
+  return {
+    ...formal,
+    coins: Math.max(formal.coins, guest.coins),
+    learnedWords: [...new Set([...formal.learnedWords, ...guest.learnedWords])],
+    wrongWords: [...new Set([...formal.wrongWords, ...guest.wrongWords])],
+    dailyStats: guest.dailyStats?.length ? guest.dailyStats : formal.dailyStats,
+    wordMemory: { ...(formal.wordMemory || {}), ...(guest.wordMemory || {}) },
+    todayLearnedWords: guest.todayLearnedWords || [],
+    proofQueue: [...new Set([...(formal.proofQueue || []), ...(guest.proofQueue || [])])],
+  };
 }
 
 export function logout() {

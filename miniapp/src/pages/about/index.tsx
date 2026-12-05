@@ -6,6 +6,10 @@ import {
   FEATURES,
   INTRO_PARAGRAPHS,
   NAME_MEANING,
+  SELF_INTRO_IDEA,
+  SELF_INTRO_LEAD,
+  SELF_INTRO_TITLE,
+  SELF_INTRO_WHY,
   STORY_PARAGRAPHS,
   STORY_QUOTE,
   STORY_TITLE,
@@ -47,6 +51,25 @@ export default function About() {
             <View className='flex-1'>
               <Text className='meaning__title'>{item.title}</Text>
               <Text className='meaning__desc'>{item.desc}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* 自我介绍 */}
+      <View className='card'>
+        <Text className='section-title'>{SELF_INTRO_TITLE}</Text>
+        <Text className='paragraph' style={{ fontWeight: 600 }}>{SELF_INTRO_LEAD}</Text>
+        <Text className='story-title' style={{ marginTop: '28rpx' }}>{SELF_INTRO_WHY.title}</Text>
+        {SELF_INTRO_WHY.paragraphs.map((paragraph) => (
+          <Text key={paragraph} className='paragraph'>{paragraph}</Text>
+        ))}
+        <Text className='story-title' style={{ marginTop: '28rpx' }}>{SELF_INTRO_IDEA.title}</Text>
+        {SELF_INTRO_IDEA.points.map((point) => (
+          <View key={point.title} className='meaning'>
+            <View className='flex-1'>
+              <Text className='meaning__title'>{point.title}</Text>
+              <Text className='meaning__desc'>{point.desc}</Text>
             </View>
           </View>
         ))}
@@ -123,15 +146,6 @@ export default function About() {
         <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>历年真题：{meta?.paperCount ?? '—'} 题（{meta?.yearRange ?? '—'}）</Text>
         <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>朗读引擎：{speechEngineLabel()}</Text>
         <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>版本：v{BRAND.version}</Text>
-      </View>
-
-      {/* 管理员入口：位置低调，需要管理员账号密码才能看到数据 */}
-      <View
-        className='admin-entry'
-        onClick={() => Taro.navigateTo({ url: '/pages/admin/index' })}
-      >
-        <Text className='admin-entry__text'>👑 管理员控制台</Text>
-        <Text className='admin-entry__hint'>查看用户数据、登录情况与学习趋势</Text>
       </View>
 
       <View className='footer-words'>

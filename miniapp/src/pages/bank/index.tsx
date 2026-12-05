@@ -4,6 +4,7 @@ import Taro, { useDidShow } from '@tarojs/taro';
 import { BANKS } from '../../banks';
 import { getSelectedBank, loadBankIds, loadMeta, setSelectedBank, useStore } from '../../store';
 import './index.css';
+import Icon from '../../components/Icon';
 
 export default function Bank() {
   const { user, bankIds, meta } = useStore();
@@ -30,7 +31,7 @@ export default function Bank() {
   return (
     <View className='page'>
       <View className='bank-head'>
-        <Text className='bank-head__title'>📚 选择题库</Text>
+        <View className="bank-head__title icon-row"><Icon name="library" size={30} /><Text className='bank-head__title'>选择题库</Text></View>
         <Text className='bank-head__desc'>
           越难的题库单词越多，循序渐进效果更佳。点击卡片即可开始背诵，已学进度会保留。
         </Text>
@@ -56,7 +57,7 @@ export default function Bank() {
                 className='bank-card__icon'
                 style={{ background: `linear-gradient(135deg, ${bank.colorFrom}, ${bank.colorTo})` }}
               >
-                <Text>{bank.icon}</Text>
+                <Icon name={bank.icon} size={48} className="" />
               </View>
               <View className='flex-1'>
                 <View className='bank-card__title-row'>
@@ -71,9 +72,9 @@ export default function Bank() {
             </View>
 
             <View className='bank-card__meta'>
-              <Text>📖 {ids.length || meta?.banks?.[bank.id] || 0} 词</Text>
-              {bank.id === 'past' && meta?.paperCount ? <Text>📄 {meta.paperCount} 题</Text> : null}
-              <Text>✅ 已学 {learnedCount}</Text>
+              <View className="icon-row"><Icon name="book" size={30} /><Text>{ids.length || meta?.banks?.[bank.id] || 0} 词</Text></View>
+              {bank.id === 'past' && meta?.paperCount ? <View className="icon-row"><Icon name="file" size={30} /><Text>{meta.paperCount} 题</Text></View> : null}
+              <View className="icon-row"><Icon name="check" size={30} /><Text>已学 {learnedCount}</Text></View>
               <Text className='bank-card__percent'>{percent}%</Text>
             </View>
 
@@ -93,7 +94,7 @@ export default function Bank() {
       {/* 历年真题入口 */}
       <View className='paper-entry' onClick={() => Taro.switchTab({ url: '/pages/quiz/index' })}>
         <View className='paper-entry__icon'>
-          <Text>📄</Text>
+          <Icon name="file" size={30} className="" />
         </View>
         <View className='flex-1'>
           <View className='bank-card__title-row'>
@@ -109,9 +110,9 @@ export default function Bank() {
 
       <View className='card'>
         <Text className='section-title'>学习小贴士</Text>
-        <Text className='muted' style={{ display: 'block' }}>💡 点开释义后先自己回想，再判断「认识 / 不认识」，记忆更牢</Text>
-        <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>🔊 不认识的词会自动进错题本，随时可以回去复习</Text>
-        <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>☁️ 累计已学 {allLearned} 个单词，登录后自动同步到云端</Text>
+        <View className="muted icon-row" style={{ display: 'block' }}><Icon name="lightbulb" size={30} /><Text className='muted' style={{ display: 'block' }}>点开释义后先自己回想，再判断「认识 / 不认识」，记忆更牢</Text></View>
+        <View className="muted icon-row" style={{ display: 'block', marginTop: '8rpx' }}><Icon name="volume" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>不认识的词会自动进错题本，随时可以回去复习</Text></View>
+        <View className="muted icon-row" style={{ display: 'block', marginTop: '8rpx' }}><Icon name="cloud" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>累计已学 {allLearned} 个单词，登录后自动同步到云端</Text></View>
       </View>
     </View>
   );

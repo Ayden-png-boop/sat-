@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Picker, Text, View } from '@tarojs/components';
+import { Picker, Text, Textarea, View } from '@tarojs/components';
 import Taro, { useDidHide, useDidShow } from '@tarojs/taro';
 import * as api from '../../api';
 import { speak } from '../../speech';
-import { flushSync, learnWord, loadMeta, markWrong, recordQuizResult, useStore } from '../../store';
+import { flushSync, learnWord, loadMeta, markWrong, recordQuizResult, updateUser, useStore } from '../../store';
 import { PAPER_TYPE_LABELS } from '../../types';
 import type { PastPaper } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 const ROUND_SIZE = 10;
 const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -23,6 +24,8 @@ export default function Quiz() {
   const [error, setError] = useState('');
   const [finished, setFinished] = useState(false);
   const [bonus, setBonus] = useState(0);
+  const [teachText, setTeachText] = useState('');
+  const [teachResult, setTeachResult] = useState<'got' | 'partial' | 'off' | null>(null);
 
   const paper = papers[idx];
   const answered = picked !== null;
@@ -79,7 +82,25 @@ export default function Quiz() {
     }
   };
 
+  const submitTeachBack = () => {
+    if (!paper || !teachText.trim()) return;
+    const answer = teachText.trim().toLowerCase();
+    const correct = paper.options[paper.answerIndex].toLowerCase();
+    const hit = answer.includes(correct) || answer.includes(paper.word.toLowerCase());
+    const reason = /因为|所以|意思|搭配|语气|语境|说明/.test(teachText);
+    const result: 'got' | 'partial' | 'off' = hit && reason ? 'got' : (hit || reason) ? 'partial' : 'off';
+    setTeachResult(result);
+    updateUser((u) => {
+      u.teachBack = {
+        ...(u.teachBack || {}),
+        [`q${paper.id}`]: { text: teachText.trim(), result, at: new Date().toISOString() },
+      };
+    });
+  };
+
   const nextQuestion = () => {
+    setTeachText('');
+    setTeachResult(null);
     if (idx + 1 >= papers.length) {
       finish(correctCount);
       return;
@@ -106,7 +127,7 @@ export default function Quiz() {
     return (
       <View className='page'>
         <View className='result'>
-          <Text className='result__icon'>{rate >= 80 ? '🏆' : rate >= 50 ? '💪' : '🌱'}</Text>
+          <Icon name={rate >= 80 ? 'trophy' : rate >= 50 ? 'dumbbell' : 'sprout'} size={80} className='result__icon' />
           <Text className='result__title'>本轮完成</Text>
           <Text className='result__rate'>{rate}%</Text>
           <Text className='result__desc'>
@@ -152,7 +173,7 @@ export default function Quiz() {
     return (
       <View className='page'>
         <View className='quiz-head'>
-          <Text className='quiz-head__title'>✍️ 历年 SAT 真题</Text>
+          <View className="quiz-head__title icon-row"><Icon name="pen" size={30} /><Text className='quiz-head__title'>历年 SAT 真题</Text></View>
           <Text className='quiz-head__desc'>
             近三十年真题题库，每题标注年份与来源场次，做完立即看解析。
           </Text>
@@ -185,7 +206,7 @@ export default function Quiz() {
 
         {!!error && (
           <View className='card'>
-            <Text className='muted'>⚠️ {error}</Text>
+            <View className="muted icon-row"><Icon name="warning" size={30} /><Text className='muted'>{error}</Text></View>
           </View>
         )}
 
@@ -232,9 +253,7 @@ export default function Quiz() {
               ),
             )}
           </Text>
-          <Text className='quiz-card__word' onClick={() => speak(paper.word)}>
-            🔊 考查单词：{paper.word}
-          </Text>
+          <View className='quiz-card__word icon-row' onClick={() => speak(paper.word)}><Icon name="volume" size={30} /><Text>考查单词：{paper.word}</Text></View>
         </View>
 
         <View className='options'>
@@ -251,8 +270,8 @@ export default function Quiz() {
               <View key={option} className={cls} onClick={() => choose(i)}>
                 <Text className='option__label'>{OPTION_LABELS[i] || i + 1}</Text>
                 <Text className='option__text'>{option}</Text>
-                {answered && isAnswer && <Text className='option__mark'>✓</Text>}
-                {answered && isPicked && !isAnswer && <Text className='option__mark'>✗</Text>}
+                {answered && isAnswer && <Icon name="check" size={30} className="option__mark" />}
+                {answered && isPicked && !isAnswer && <Icon name="x" size={30} className="option__mark" />}
               </View>
             );
           })}
@@ -262,10 +281,25 @@ export default function Quiz() {
       {answered && (
         <View className={`feedback ${picked === paper.answerIndex ? 'feedback--right' : 'feedback--wrong'}`}>
           <Text className='feedback__title'>
-            {picked === paper.answerIndex ? '回答正确 🎉' : `回答错误，正确答案：${paper.options[paper.answerIndex]}`}
+            {picked === paper.answerIndex ? '回答正确' : `回答错误，正确答案：${paper.options[paper.answerIndex]}`}
           </Text>
           <Text className='feedback__explain'>{paper.explanation}</Text>
           {!!paper.passageZh && <Text className='feedback__zh'>译文：{paper.passageZh}</Text>}
+        </View>
+      )}
+
+      {answered && !!paper && (
+        <View className='card mt'>
+          <Text className='section-title'>轮到你讲：为什么选它？</Text>
+          <Text className='muted'>AI 只挑漏，不替你写答案。小程序端用本地规则检查。</Text>
+          <Textarea value={teachText} onInput={(e) => setTeachText(e.detail.value)} placeholder='用一两句话讲讲你的理由'
+            maxlength={200} style={{ width: '100%', minHeight: '140rpx', marginTop: '16rpx', padding: '16rpx', background: '#f8fafc', borderRadius: '16rpx', fontSize: '28rpx' }} />
+          <View className='btn btn-primary' style={{ marginTop: '16rpx' }} onClick={submitTeachBack}>讲给我听</View>
+          {teachResult && (
+            <Text className='muted' style={{ marginTop: '16rpx', display: 'block' }}>
+              {teachResult === 'got' ? '抓到了：你说到了关键词和理由。' : teachResult === 'partial' ? '漏了一点：再说说它和前后文怎么搭配。' : `讲偏了：回到句子看「${paper.word}」。${paper.explanation}`}
+            </Text>
+          )}
         </View>
       )}
 

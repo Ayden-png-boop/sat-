@@ -13,6 +13,7 @@ import {
   wxLogin,
 } from '../../store';
 import './index.css';
+import Icon from '../../components/Icon';
 
 type Mode = 'wx' | 'account';
 
@@ -165,9 +166,9 @@ export default function Login() {
 
       <View className='card'>
         <Text className='section-title'>为什么要登录</Text>
-        <Text className='muted' style={{ display: 'block' }}>☁️ 学习进度、错题本、金币存到云端，换设备不丢</Text>
-        <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>🔄 登录后会把本机已有的进度合并到账号上，不会清零</Text>
-        <Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>🔒 账号密码采用加盐哈希存储，服务器不保存明文密码</Text>
+        <View className="muted icon-row" style={{ display: 'block' }}><Icon name="cloud" size={30} /><Text className='muted' style={{ display: 'block' }}>学习进度、错题本、金币存到云端，换设备不丢</Text></View>
+        <View className="muted icon-row" style={{ display: 'block', marginTop: '8rpx' }}><Icon name="refresh" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '8rpx' }}>登录后会把本机已有的进度合并到账号上，不会清零</Text></View>
+        <View className="muted icon-row" style={{ display: 'block', marginTop: '8rpx' }}><Icon name="lock" size={28} /><Text>账号密码采用加盐哈希存储，服务器不保存明文密码</Text></View>
       </View>
     </View>
   );

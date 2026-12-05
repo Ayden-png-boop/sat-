@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { User, Page, QuizQuestion } from '../types';
 import { satWords } from '../data';
 import { addCoins } from '../utils';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
@@ -64,11 +66,11 @@ export default function Exam({ user, updateUser, onFinish }: Props) {
     return (
       <div className="space-y-6 animate-fade-in text-center">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
-          <div className="text-5xl mb-4">🎯</div>
+          <div className="text-5xl mb-4"><Icon name="target" /></div>
           <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">SAT小考试</h2>
           <p className="text-gray-500 dark:text-gray-400 mb-4">共20道题，限时完成</p>
           <div className="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 mb-6 text-left">
-            <p className="text-sm text-gray-600 dark:text-gray-300">📋 考试规则：</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300"><Icon name="clipboard" /> 考试规则：</p>
             <ul className="text-sm text-gray-500 dark:text-gray-400 mt-2 space-y-1">
               <li>• 前10题：看单词选意思</li>
               <li>• 后10题：看意思选单词</li>
@@ -131,7 +133,7 @@ export default function Exam({ user, updateUser, onFinish }: Props) {
         <span className="text-sm text-gray-500 dark:text-gray-400">
           考试 第 {currentQ + 1} / {questions.length} 题
         </span>
-        <span className="text-sm text-green-500 font-medium">✓ {correctCount}</span>
+        <span className="text-sm text-green-500 font-medium"><Icon name="check" /> {correctCount}</span>
       </div>
       <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2">
         <div className="bg-green-500 rounded-full h-2 transition-all" style={{ width: `${((currentQ + 1) / questions.length) * 100}%` }} />

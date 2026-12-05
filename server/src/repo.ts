@@ -24,6 +24,7 @@ export interface PetPayload {
   lastOnline: string;
   lastInteracted: string;
   decorations: string[];
+  skills?: string[];
   home: string;
   environment: string;
   consecutiveDays: number;
@@ -47,6 +48,23 @@ export interface UserPayload {
   lastStudyDate?: string;
   pet: PetPayload | null;
   createdAt: string;
+  wordMemory?: Record<string, any>;
+  reviewLimit?: number;
+  examDate?: string;
+  targetScore?: number;
+  customWords?: any[];
+  scoreHistory?: any[];
+  streakRewards?: number[];
+  teachBack?: Record<string, any>;
+  errorTags?: Record<string, any>;
+  storyHistory?: any[];
+  customQuestions?: any[];
+  hunts?: any[];
+  dailyPass?: any[];
+  proofQueue?: number[];
+  matchProgress?: any;
+  defenseBest?: any;
+  leaderboardOptOut?: boolean;
 }
 
 const asDate = (v: unknown): string => (v ? String(v).slice(0, 10) : '');
@@ -70,6 +88,17 @@ const toSqlDateTime = (v: unknown): string | null => {
 };
 
 /** JSON 列在 mysql2 中可能已自动解析为数组，也可能仍为字符串，两种都兼容 */
+const parseJsonObject = (v: unknown): Record<string, any> => {
+  if (v && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, any>;
+  if (typeof v === 'string' && v.trim()) {
+    try {
+      const parsed = JSON.parse(v);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  return {};
+};
+
 const parseJsonArray = (v: unknown): string[] => {
   if (Array.isArray(v)) return v as string[];
   if (typeof v === 'string' && v.trim()) {
@@ -131,6 +160,7 @@ export async function buildUserPayload(userId: number): Promise<UserPayload | nu
           lastOnline: asIso(pet.last_online),
           lastInteracted: asIso(pet.last_interacted),
           decorations: parseJsonArray(pet.decorations),
+          skills: parseJsonArray(pet.skills),
           home: pet.home || '',
           environment: pet.environment || '',
           consecutiveDays: pet.consecutive_days,
@@ -138,6 +168,23 @@ export async function buildUserPayload(userId: number): Promise<UserPayload | nu
         }
       : null,
     createdAt: asIso(u.created_at),
+    wordMemory: parseJsonObject(u.word_memory),
+    reviewLimit: u.review_limit ?? 15,
+    examDate: u.exam_date ? asDate(u.exam_date) : undefined,
+    targetScore: u.target_score ?? undefined,
+    customWords: parseJsonArray(u.custom_words),
+    scoreHistory: parseJsonArray(u.score_history),
+    streakRewards: parseJsonArray(u.streak_rewards).map(Number),
+    teachBack: parseJsonObject(u.teach_back),
+    errorTags: parseJsonObject(u.error_tags),
+    storyHistory: parseJsonArray(u.story_history),
+    customQuestions: parseJsonArray(u.custom_questions),
+    hunts: parseJsonArray(u.hunts),
+    dailyPass: parseJsonArray(u.daily_pass),
+    proofQueue: parseJsonArray(u.proof_queue).map(Number),
+    matchProgress: parseJsonObject(u.match_progress) as any,
+    defenseBest: parseJsonObject(u.defense_best) as any,
+    leaderboardOptOut: !!u.leaderboard_opt_out,
   };
 }
 
@@ -148,7 +195,17 @@ export async function saveUserPayload(userId: number, p: Partial<UserPayload>): 
     await conn.beginTransaction();
 
     await conn.execute(
-      `UPDATE users SET coins = ?, daily_goal = ?, daily_time_goal = ?, today_study_minutes = ?, last_study_date = ?
+      `UPDATE users SET coins = ?, daily_goal = ?, daily_time_goal = ?, today_study_minutes = ?, last_study_date = ?,
+       word_memory = COALESCE(?, word_memory), review_limit = COALESCE(?, review_limit),
+       exam_date = COALESCE(?, exam_date), target_score = COALESCE(?, target_score),
+       custom_words = COALESCE(?, custom_words), score_history = COALESCE(?, score_history),
+       streak_rewards = COALESCE(?, streak_rewards),
+       teach_back = COALESCE(?, teach_back), error_tags = COALESCE(?, error_tags),
+       story_history = COALESCE(?, story_history), custom_questions = COALESCE(?, custom_questions),
+       hunts = COALESCE(?, hunts), daily_pass = COALESCE(?, daily_pass),
+       proof_queue = COALESCE(?, proof_queue),
+       match_progress = COALESCE(?, match_progress), defense_best = COALESCE(?, defense_best),
+       leaderboard_opt_out = COALESCE(?, leaderboard_opt_out)
        WHERE id = ?`,
       [
         p.coins ?? 0,
@@ -156,6 +213,23 @@ export async function saveUserPayload(userId: number, p: Partial<UserPayload>): 
         p.dailyTimeGoal ?? 0,
         p.todayStudyMinutes ?? 0,
         p.lastStudyDate || null,
+        p.wordMemory ? JSON.stringify(p.wordMemory) : null,
+        p.reviewLimit ?? null,
+        p.examDate || null,
+        p.targetScore ?? null,
+        p.customWords ? JSON.stringify(p.customWords) : null,
+        p.scoreHistory ? JSON.stringify(p.scoreHistory) : null,
+        p.streakRewards ? JSON.stringify(p.streakRewards) : null,
+        p.teachBack ? JSON.stringify(p.teachBack) : null,
+        p.errorTags ? JSON.stringify(p.errorTags) : null,
+        p.storyHistory ? JSON.stringify(p.storyHistory) : null,
+        p.customQuestions ? JSON.stringify(p.customQuestions) : null,
+        p.hunts ? JSON.stringify(p.hunts) : null,
+        p.dailyPass ? JSON.stringify(p.dailyPass) : null,
+        p.proofQueue ? JSON.stringify(p.proofQueue) : null,
+        p.matchProgress ? JSON.stringify(p.matchProgress) : null,
+        p.defenseBest ? JSON.stringify(p.defenseBest) : null,
+        typeof p.leaderboardOptOut === 'boolean' ? (p.leaderboardOptOut ? 1 : 0) : null,
         userId,
       ],
     );
@@ -215,20 +289,21 @@ export async function saveUserPayload(userId: number, p: Partial<UserPayload>): 
       const pet = p.pet;
       await conn.execute(
         `INSERT INTO pets (user_id, type, name, level, exp, hunger, thirst, happiness, affection, health,
-            last_fed, last_drank, last_online, last_interacted, decorations, home, environment, consecutive_days, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            last_fed, last_drank, last_online, last_interacted, decorations, skills, home, environment, consecutive_days, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE type = VALUES(type), name = VALUES(name), level = VALUES(level), exp = VALUES(exp),
            hunger = VALUES(hunger), thirst = VALUES(thirst), happiness = VALUES(happiness), affection = VALUES(affection),
            health = VALUES(health), last_fed = VALUES(last_fed), last_drank = VALUES(last_drank),
            last_online = VALUES(last_online), last_interacted = VALUES(last_interacted),
-           decorations = VALUES(decorations), home = VALUES(home), environment = VALUES(environment),
+           decorations = VALUES(decorations), skills = VALUES(skills), home = VALUES(home), environment = VALUES(environment),
            consecutive_days = VALUES(consecutive_days), status = VALUES(status)`,
         [
           userId, pet.type, pet.name, pet.level || 1, pet.exp || 0, pet.hunger ?? 80, pet.thirst ?? 80,
           pet.happiness ?? 80, pet.affection || 0, pet.health ?? 100,
           toSqlDateTime(pet.lastFed), toSqlDateTime(pet.lastDrank), toSqlDateTime(pet.lastOnline),
           toSqlDateTime(pet.lastInteracted),
-          JSON.stringify(pet.decorations || []), pet.home || null, pet.environment || null,
+          JSON.stringify(pet.decorations || []), JSON.stringify(pet.skills || []),
+          pet.home || null, pet.environment || null,
           pet.consecutiveDays || 0, pet.status || 'healthy',
         ],
       );

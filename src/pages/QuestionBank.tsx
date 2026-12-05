@@ -1,6 +1,8 @@
 import { User, Page } from '../types';
 import { satWords, BANK_WORD_IDS } from '../data';
 import { PAST_PAPERS } from '../pastPapers';
+import { Icon } from '../icons';
+
 
 // 真题年份跨度（由题库自动计算，避免写死后与数据脱节）
 const PAPER_YEAR_RANGE = (() => {
@@ -30,7 +32,7 @@ const BANKS: WordBank[] = [
     id: 'basic',
     name: '基础保底词',
     desc: 'SAT入门必备，夯实基础词汇',
-    icon: '🌱',
+    icon: 'sprout',
     color: 'from-emerald-400 to-green-500',
     colorLight: 'bg-emerald-50 dark:bg-emerald-900/20',
     tag: '简单',
@@ -40,7 +42,7 @@ const BANKS: WordBank[] = [
     id: 'core',
     name: 'SAT高频核心词',
     desc: '考试高频出现，必须熟练掌握',
-    icon: '⭐',
+    icon: 'star',
     color: 'from-blue-400 to-indigo-500',
     colorLight: 'bg-blue-50 dark:bg-blue-900/20',
     tag: '中等',
@@ -50,7 +52,7 @@ const BANKS: WordBank[] = [
     id: 'polysemy',
     name: '熟词僻义专项',
     desc: '常见单词的冷门含义，容易丢分',
-    icon: '🔍',
+    icon: 'search',
     color: 'from-amber-400 to-orange-500',
     colorLight: 'bg-amber-50 dark:bg-amber-900/20',
     tag: '中难',
@@ -60,7 +62,7 @@ const BANKS: WordBank[] = [
     id: 'academic',
     name: '学科主题词汇',
     desc: '涵盖科学、历史、文学等学科用语',
-    icon: '🎓',
+    icon: 'graduation',
     color: 'from-purple-400 to-violet-500',
     colorLight: 'bg-purple-50 dark:bg-purple-900/20',
     tag: '困难',
@@ -70,7 +72,7 @@ const BANKS: WordBank[] = [
     id: 'challenge',
     name: '冲刺难题词',
     desc: '高难度冲刺，挑战满分必备',
-    icon: '🔥',
+    icon: 'flame',
     color: 'from-rose-400 to-red-500',
     colorLight: 'bg-rose-50 dark:bg-rose-900/20',
     tag: '极难',
@@ -80,7 +82,7 @@ const BANKS: WordBank[] = [
     id: 'past',
     name: '历年真题词汇',
     desc: '近三十年真题中真实考查过的词，释义下直接看原题',
-    icon: '📄',
+    icon: 'file',
     color: 'from-cyan-400 to-sky-500',
     colorLight: 'bg-cyan-50 dark:bg-cyan-900/20',
     tag: '真题',
@@ -108,7 +110,7 @@ export default function QuestionBank({ user, updateUser, onNavigate }: Props) {
       {/* Header */}
       <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-5 text-white">
         <h2 className="text-xl font-bold flex items-center gap-2">
-          <span>📚</span> SAT 题库
+          <Icon name="library" /> SAT 题库
         </h2>
         <p className="text-sm text-indigo-100 mt-1">选择题库开始背诵，越难的题库单词越多</p>
         {selectedBank && (
@@ -139,7 +141,7 @@ export default function QuestionBank({ user, updateUser, onNavigate }: Props) {
               <div className="flex items-start gap-3">
                 {/* Icon */}
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${bank.color} flex items-center justify-center text-xl shrink-0`}>
-                  {bank.icon}
+                  <Icon name={bank.icon} />
                 </div>
 
                 {/* Content */}
@@ -161,9 +163,9 @@ export default function QuestionBank({ user, updateUser, onNavigate }: Props) {
 
                   {/* Stats row */}
                   <div className="flex items-center gap-4 text-xs text-gray-400 dark:text-gray-500">
-                    <span>📖 {words.length} 词</span>
-                    {bank.id === 'past' && <span>📄 {PAST_PAPERS.length} 题</span>}
-                    <span>✅ 已学 {learnedCount}</span>
+                    <span><Icon name="book" /> {words.length} 词</span>
+                    {bank.id === 'past' && <span><Icon name="file" /> {PAST_PAPERS.length} 题</span>}
+                    <span><Icon name="check-circle" /> 已学 {learnedCount}</span>
                     <span className="ml-auto font-medium text-primary-500">{progress}%</span>
                   </div>
 
@@ -187,7 +189,7 @@ export default function QuestionBank({ user, updateUser, onNavigate }: Props) {
         className="w-full text-left rounded-2xl p-4 md:p-5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200 dark:border-amber-800 active:scale-[0.98] transition-all"
       >
         <div className="flex items-start gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shrink-0">📄</div>
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shrink-0"><Icon name="file" /></div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h3 className="font-semibold text-gray-800 dark:text-gray-100">历年真题刷题</h3>
@@ -203,9 +205,9 @@ export default function QuestionBank({ user, updateUser, onNavigate }: Props) {
 
       {/* Tips */}
       <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 text-xs text-gray-500 dark:text-gray-400 space-y-1">
-        <p>💡 <strong>提示：</strong>点击任意题库卡片即可开始背诵该题库的单词</p>
-        <p>📈 越难的题库包含越多单词，循序渐进效果更佳</p>
-        <p>🔄 可以随时切换题库，已学习的单词会保留进度</p>
+        <p><Icon name="lightbulb" /> <strong>提示：</strong>点击任意题库卡片即可开始背诵该题库的单词</p>
+        <p><Icon name="chart-up" /> 越难的题库包含越多单词，循序渐进效果更佳</p>
+        <p><Icon name="refresh" /> 可以随时切换题库，已学习的单词会保留进度</p>
       </div>
     </div>
   );

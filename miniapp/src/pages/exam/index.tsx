@@ -6,6 +6,7 @@ import { learnWord, loadBankIds, markWrong, recordQuizResult, useStore } from '.
 import { buildChoices, fetchWordPool, shuffle } from '../../wordPool';
 import type { Word } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 /**
  * SAT 模拟考试（小程序版）
@@ -192,7 +193,7 @@ export default function ExamPage() {
       return (
         <View className='page'>
           <View className='card empty'>
-            <Text className='empty__icon'>📝</Text>
+            <Icon name="pen" size={72} className="empty__icon" />
             <Text className='empty__title'>题目生成失败</Text>
             <View className='btn btn-primary' style={{ marginTop: '28rpx' }} onClick={() => setPhase('intro')}>
               返回考试说明
@@ -216,11 +217,11 @@ export default function ExamPage() {
           </View>
           <View className='exam-bar__cell exam-bar__cell--mid'>
             <Text className='exam-bar__label'>用时</Text>
-            <Text className='exam-bar__value'>⏱ {fmtTime(elapsed)}</Text>
+            <View className="exam-bar__value icon-row"><Icon name="clock" size={30} /><Text className='exam-bar__value'>{fmtTime(elapsed)}</Text></View>
           </View>
           <View className='exam-bar__cell exam-bar__cell--right'>
             <Text className='exam-bar__label'>答对</Text>
-            <Text className='exam-bar__value exam-bar__value--ok'>✓ {correct}</Text>
+            <View className="exam-bar__value exam-bar__value--ok icon-row"><Icon name="check" size={30} /><Text className='exam-bar__value exam-bar__value--ok'>{correct}</Text></View>
           </View>
         </View>
 
@@ -238,9 +239,7 @@ export default function ExamPage() {
           </Text>
           {isWordStem && !!question.word.phonetic && <Text className='exam-card__phonetic'>{question.word.phonetic}</Text>}
           {isWordStem && (
-            <Text className='exam-card__speak' onClick={() => speak(question.word.word)}>
-              🔊 听发音
-            </Text>
+            <View className='exam-card__speak icon-row' onClick={() => speak(question.word.word)}><Icon name="volume" size={30} /><Text>听发音</Text></View>
           )}
         </View>
 
@@ -257,8 +256,8 @@ export default function ExamPage() {
               <View key={`${option.text}-${i}`} className={cls} onClick={() => choose(i)}>
                 <Text className='option__label'>{OPTION_LABELS[i]}</Text>
                 <Text className='option__text'>{option.text}</Text>
-                {picked !== null && isAnswer && <Text className='option__mark'>✓</Text>}
-                {picked !== null && isPicked && !isAnswer && <Text className='option__mark option__mark--bad'>✗</Text>}
+                {picked !== null && isAnswer && <Icon name="check" size={30} className="option__mark" />}
+                {picked !== null && isPicked && !isAnswer && <Icon name="x" size={30} className="option__mark option__mark--bad" />}
               </View>
             );
           })}
@@ -267,7 +266,7 @@ export default function ExamPage() {
         {pickedOption && (
           <View className={`feedback ${pickedOption.correct ? 'feedback--right' : 'feedback--wrong'}`}>
             <Text className='feedback__title'>
-              {pickedOption.correct ? '答对了 🎉' : '答错了，这个词已进错题本'}
+              {pickedOption.correct ? '答对了' : '答错了，这个词已进错题本'}
             </Text>
             <Text className='feedback__explain'>
               {question.word.word} {question.word.phonetic} · {question.word.meaning}
@@ -298,21 +297,21 @@ export default function ExamPage() {
     return (
       <View className='page'>
         <View className='card result'>
-          <Text className='result__icon'>{perfect ? '🏆' : passed ? '🎉' : '💪'}</Text>
+          <Icon name={perfect ? 'trophy' : passed ? 'party' : 'dumbbell'} size={80} className='result__icon' />
           <Text className='result__title'>{perfect ? '满分通过！' : passed ? '考试通过' : '本次不及格'}</Text>
           <Text className='result__rate'>{rate}%</Text>
           <Text className='muted'>
             答对 {correct} / {total} 题 · 用时 {fmtTime(elapsed)}
           </Text>
           <Text className={coins > 0 ? 'result__coins' : 'result__coins result__coins--none'}>
-            {coins > 0 ? `🪙 奖励 ${coins} 金币` : `错 ${wrongCount} 题，超过 ${PASS_WRONG} 题上限，本场没有金币`}
+            {coins > 0 ? `奖励 ${coins} 金币` : `错 ${wrongCount} 题，超过 ${PASS_WRONG} 题上限，本场没有金币`}
           </Text>
 
           <View className='result__box'>
             <Text className='result__box-title'>考试规则</Text>
-            <Text className='rule'>✅ 全部答对：{PERFECT_COINS} 金币</Text>
-            <Text className='rule'>⚠️ 最多错 {PASS_WRONG} 题：{PASS_COINS} 金币</Text>
-            <Text className='rule'>❌ 错 4 题以上：不及格</Text>
+            <View className="rule icon-row"><Icon name="check" size={30} /><Text className='rule'>全部答对：{PERFECT_COINS} 金币</Text></View>
+            <View className="rule icon-row"><Icon name="warning" size={30} /><Text className='rule'>最多错 {PASS_WRONG} 题：{PASS_COINS} 金币</Text></View>
+            <View className="rule icon-row"><Icon name="x" size={30} /><Text className='rule'>错 4 题以上：不及格</Text></View>
           </View>
 
           <View className='btn btn-primary' style={{ marginTop: '32rpx' }} onClick={startExam}>
@@ -335,26 +334,25 @@ export default function ExamPage() {
   return (
     <View className='page'>
       <View className='exam-hero'>
-        <Text className='exam-hero__icon'>🎯</Text>
+        <Icon name="target" size={72} className="exam-hero__icon" />
         <Text className='exam-hero__title'>SAT 模拟考试</Text>
         <Text className='exam-hero__desc'>共 {TOTAL} 题 · 前 10 题看单词选意思，后 10 题看意思选单词</Text>
       </View>
 
       <View className='card mt'>
-        <Text className='section-title'>📋 考试规则</Text>
+        <View className="section-title icon-row"><Icon name="clipboard" size={30} /><Text className='section-title'>考试规则</Text></View>
         <Text className='rule'>🅰️ 每题四个选项，选中即判分，不能修改</Text>
-        <Text className='rule'>✅ 全部答对：获得 {PERFECT_COINS} 金币</Text>
-        <Text className='rule'>⚠️ 最多错 {PASS_WRONG} 题：获得 {PASS_COINS} 金币</Text>
-        <Text className='rule'>❌ 错 4 题以上：考试失败（成绩仍计入刷题统计）</Text>
-        <Text className='rule'>⏱ 开始后自动计时，交卷时显示用时</Text>
-        <Text className='rule'>
-          📚 考卷优先取「已学过的词」，不足时从题库补充（当前可用 {readyCount} 词）
-        </Text>
+        <View className="rule icon-row"><Icon name="check" size={30} /><Text className='rule'>全部答对：获得 {PERFECT_COINS} 金币</Text></View>
+        <View className="rule icon-row"><Icon name="warning" size={30} /><Text className='rule'>最多错 {PASS_WRONG} 题：获得 {PASS_COINS} 金币</Text></View>
+        <View className="rule icon-row"><Icon name="x" size={30} /><Text className='rule'>错 4 题以上：考试失败（成绩仍计入刷题统计）</Text></View>
+        <View className="rule icon-row"><Icon name="clock" size={30} /><Text className='rule'>开始后自动计时，交卷时显示用时</Text></View>
+        <View className="rule icon-row"><Icon name="library" size={30} /><Text className='rule'>考卷优先取「已学过的词」，不足时从题库补充（当前可用 {readyCount} 词）
+        </Text></View>
       </View>
 
       {!!error && (
         <View className='card mt'>
-          <Text className='feedback__title'>⚠️ {error}</Text>
+          <View className="feedback__title icon-row"><Icon name="warning" size={30} /><Text className='feedback__title'>{error}</Text></View>
           <Text className='rule'>请确认后端服务已启动（默认 http://localhost:3000）</Text>
         </View>
       )}

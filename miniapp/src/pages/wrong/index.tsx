@@ -3,9 +3,11 @@ import { Text, View } from '@tarojs/components';
 import Taro, { useDidHide, useDidShow } from '@tarojs/taro';
 import * as api from '../../api';
 import { speak } from '../../speech';
-import { flushSync, learnWord, removeWrong, useStore } from '../../store';
+import { flushSync, learnWord, removeWrong, updateUser, useStore } from '../../store';
+import { ERROR_TAG_LABELS, ERROR_TAG_ORDER, tagFor, tagStats } from '../../errorTags';
 import type { Word } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 const MAX_FETCH = 100;
 
@@ -64,25 +66,50 @@ export default function Wrong() {
     Taro.showToast({ title: '已移除', icon: 'none', duration: 900 });
   };
 
+  const changeTag = async (word: Word) => {
+    const res = await Taro.showActionSheet({ itemList: ERROR_TAG_ORDER.map(t => ERROR_TAG_LABELS[t]) });
+    if (res.tapIndex < 0) return;
+    const tag = ERROR_TAG_ORDER[res.tapIndex];
+    updateUser(u => {
+      u.errorTags = { ...(u.errorTags || {}), [`w${word.id}`]: tag };
+    });
+    Taro.showToast({ title: `已标为「${ERROR_TAG_LABELS[tag]}」`, icon: 'none', duration: 900 });
+  };
+
   return (
     <View className='page'>
       <View className='wrong-head'>
-        <Text className='wrong-head__title'>📕 我的错题本</Text>
+        <View className="wrong-head__title icon-row"><Icon name="book" size={30} /><Text className='wrong-head__title'>我的错题本</Text></View>
         <Text className='wrong-head__desc'>
           做错的单词会自动收进来。回想一遍觉得记住了，就点「已掌握」移出，反复错的词建议多听几遍发音。
         </Text>
         <Text className='wrong-head__count'>待复习 {wrongIds.length} 个</Text>
       </View>
 
+      {wrongIds.length > 0 && (
+        <View className='card mt'>
+          <Text className='section-title'>错因体检</Text>
+          <Text className='muted'>不讲名次，只看你最容易栽在哪一类</Text>
+          <View className='row stats' style={{ marginTop: '16rpx' }}>
+            {tagStats(user).map(s => (
+              <View className='stat' key={s.tag}>
+                <Text className='stat__num'>{s.count}</Text>
+                <Text className='stat__label'>{ERROR_TAG_LABELS[s.tag]}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+
       {failed && (
         <View className='card mt'>
-          <Text className='muted'>⚠️ 错题加载失败，请确认后端服务已启动（server 目录 npm run dev）</Text>
+          <View className="muted icon-row"><Icon name="warning" size={30} /><Text className='muted'>错题加载失败，请确认后端服务已启动（server 目录 npm run dev）</Text></View>
         </View>
       )}
 
       {!wrongIds.length && (
         <View className='card mt wrong-empty'>
-          <Text className='wrong-empty__icon'>🎯</Text>
+          <Icon name="target" size={72} className="wrong-empty__icon" />
           <Text className='wrong-empty__title'>错题本是空的</Text>
           <Text className='wrong-empty__desc'>去刷几道真题，做错的词会自动出现在这里</Text>
           <View className='btn btn-amber' style={{ marginTop: '28rpx' }} onClick={() => Taro.switchTab({ url: '/pages/quiz/index' })}>
@@ -101,11 +128,12 @@ export default function Wrong() {
               <Text className='wrong-item__phonetic'>{word.phonetic}</Text>
             </View>
             <Text className='wrong-item__meaning'>{word.meaning}</Text>
+            <Text className='wrong-item__example' onClick={() => changeTag(word)}>错因：{ERROR_TAG_LABELS[tagFor(user, word.id)]} · 点击修改</Text>
             {!!word.example && <Text className='wrong-item__example'>{word.example}</Text>}
           </View>
           <View className='wrong-item__actions'>
             <View className='wrong-item__btn wrong-item__btn--speak' onClick={() => speak(word.word)}>
-              <Text>🔊 发音</Text>
+              <View className="icon-row"><Icon name="volume" size={30} /><Text>发音</Text></View>
             </View>
             <View className='wrong-item__btn wrong-item__btn--ok' onClick={() => mastered(word)}>
               <Text>已掌握</Text>
@@ -124,9 +152,7 @@ export default function Wrong() {
       )}
 
       {!!words.length && (
-        <View className='btn btn-amber' style={{ marginTop: '32rpx' }} onClick={() => Taro.navigateTo({ url: '/pages/listen/index' })}>
-          🎧 去磨耳朵（听音 + 跟读）
-        </View>
+        <View className='btn btn-amber icon-row' style={{ marginTop: '32rpx' }} onClick={() => Taro.navigateTo({ url: '/pages/listen/index' })}><Icon name="headphones" size={32} tone="light" /><Text>去磨耳朵（听音 + 跟读）</Text></View>
       )}
 
       {!!words.length && (

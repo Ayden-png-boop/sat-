@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { User, Page } from '../types';
 import { satWords } from '../data';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
@@ -55,11 +57,11 @@ function scorePronunciation(spoken: string, target: string): number {
 }
 
 function scoreComment(score: number): { emoji: string; text: string; color: string } {
-  if (score >= 90) return { emoji: '🏆', text: '完美！发音非常标准', color: 'text-green-500' };
-  if (score >= 75) return { emoji: '👍', text: '很棒！基本标准', color: 'text-green-500' };
-  if (score >= 60) return { emoji: '😊', text: '不错，再练练更标准', color: 'text-amber-500' };
-  if (score >= 40) return { emoji: '💪', text: '多听几遍标准发音再试', color: 'text-orange-500' };
-  return { emoji: '📖', text: '先听听标准发音吧', color: 'text-red-500' };
+  if (score >= 90) return { emoji: 'trophy', text: '完美！发音非常标准', color: 'text-green-500' };
+  if (score >= 75) return { emoji: 'thumbs-up', text: '很棒！基本标准', color: 'text-green-500' };
+  if (score >= 60) return { emoji: 'smile', text: '不错，再练练更标准', color: 'text-amber-500' };
+  if (score >= 40) return { emoji: 'dumbbell', text: '多听几遍标准发音再试', color: 'text-orange-500' };
+  return { emoji: 'book', text: '先听听标准发音吧', color: 'text-red-500' };
 }
 
 // Local recognition model (vosk small English, ~41MB, cached after first load)
@@ -68,7 +70,7 @@ const MODEL_URL = '/models/vosk-model-small-en-us-0.15.zip';
 // Friendly, actionable messages for microphone / model errors
 function mapMicError(errName: string): string {
   if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError')
-    return '麦克风权限被拒绝。请点击浏览器地址栏的 🎤/🔒 图标，允许本网站使用麦克风；若在 IDE 内置预览中打开，请改用独立浏览器窗口访问 http://localhost:5173';
+    return '麦克风权限被拒绝。请点击浏览器地址栏的 / 图标，允许本网站使用麦克风；若在 IDE 内置预览中打开，请改用独立浏览器窗口访问 http://localhost:5173';
   if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError')
     return '未检测到麦克风设备，请检查麦克风是否连接或正被其他程序占用';
   return '';
@@ -495,7 +497,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
   if (reviewWords.length === 0) {
     return (
       <div className="text-center py-20 animate-fade-in space-y-3">
-        <div className="text-6xl mb-2">🎧</div>
+        <div className="text-6xl mb-2"><Icon name="headphones" /></div>
         <h2 className="text-xl font-bold text-gray-700 dark:text-gray-200">没有需要复习的单词</h2>
         <p className="text-gray-500 dark:text-gray-400 text-sm">错题本为空，去学新单词吧！</p>
         <div className="pt-3">
@@ -518,7 +520,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200">🔊 听复习单词</h2>
+          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200"><Icon name="volume" /> 听复习单词</h2>
           <p className="text-xs text-gray-400">错题本 {reviewWords.length} 词 · 听读结合，加深记忆</p>
         </div>
         <button onClick={() => onNavigate('wrong')} className="text-xs text-primary-500 font-medium">
@@ -536,7 +538,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                 ? 'bg-white dark:bg-gray-600 text-gray-700 dark:text-gray-200 shadow'
                 : 'text-gray-400'
             }`}>
-            🔊 听单词
+            <Icon name="volume" /> 听单词
           </button>
           <button onClick={() => switchMode('repeat')}
             className={`flex-1 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -544,14 +546,14 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                 ? 'bg-white dark:bg-gray-600 text-gray-700 dark:text-gray-200 shadow'
                 : 'text-gray-400'
             }`}>
-            🎤 跟读评分
+            <Icon name="mic" /> 跟读评分
           </button>
         </div>
 
         {mode === 'repeat' && allDone ? (
           /* ---------- Summary ---------- */
           <div className="text-center space-y-3">
-            <div className="text-5xl">🎉</div>
+            <div className="text-5xl"><Icon name="party" /></div>
             <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100">跟读完成！</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               共 {reviewWords.length} 词 · 平均分 <span className={`text-xl font-bold ${avgScore >= 85 ? 'text-green-500' : avgScore >= 60 ? 'text-amber-500' : 'text-orange-500'}`}>{avgScore}</span>
@@ -563,7 +565,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                 return (
                   <div key={w.id} className="flex items-center justify-between text-sm">
                     <span className="text-gray-700 dark:text-gray-200 font-medium">{w.word}</span>
-                    <span className={`text-xs font-bold ${c.color}`}>{s} 分 {c.emoji}</span>
+                    <span className={`text-xs font-bold ${c.color}`}>{s} 分 <Icon name={c.emoji} /></span>
                   </div>
                 );
               })}
@@ -609,7 +611,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
               ))}
             </div>
             <p className="text-xs text-gray-400 mt-1.5">
-              {repeatDone ? `✅ 已完成 ${attemptTarget} 遍` : `第 ${attempt + 1} / ${attemptTarget} 遍`}
+              {repeatDone ? `已完成 ${attemptTarget} 遍` : `第 ${attempt + 1} / ${attemptTarget} 遍`}
             </p>
 
             {/* Standard + Record buttons */}
@@ -617,7 +619,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
               <button onClick={() => handleSpeakOnce(currentWord.word)}
                 className="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-500 text-2xl flex items-center justify-center hover:bg-blue-100 dark:hover:bg-blue-900/50 active:scale-95 transition-all"
                 title="听标准发音">
-                🔊
+                <Icon name="volume" />
               </button>
               <button
                 onClick={() => (recording ? stopRecording() : startRecording())}
@@ -629,11 +631,11 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                       ? 'bg-gray-200 dark:bg-gray-600 text-gray-400 cursor-not-allowed'
                       : 'bg-gradient-to-r from-amber-400 to-orange-500 text-white hover:opacity-90 shadow-lg shadow-amber-300/50 active:scale-95'
                 }`}>
-                🎤
+                <Icon name="mic" />
               </button>
             </div>
             <p className="text-xs text-gray-400 mt-2 h-4">
-              {recording ? '🔴 正在听... 说完自动停止' : repeatDone ? '本词已读完' : modelState === 'loading' ? '⏳ 正在加载本地语音模型（首次约 41MB）...' : modelState === 'error' ? '模型加载失败，点击麦克风重试' : '点击麦克风，读出这个单词'}
+              {recording ? '正在听... 说完自动停止' : repeatDone ? '本词已读完' : modelState === 'loading' ? '正在加载本地语音模型（首次约 41MB）...' : modelState === 'error' ? '模型加载失败，点击麦克风重试' : '点击麦克风，读出这个单词'}
             </p>
 
             {/* Mic level indicator */}
@@ -649,7 +651,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
             {/* Recognition error hint */}
             {recognitionError && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 mt-3 text-left">
-                <p className="text-xs font-medium text-red-500 mb-1">⚠️ 语音识别问题</p>
+                <p className="text-xs font-medium text-red-500 mb-1"><Icon name="warning" /> 语音识别问题</p>
                 <p className="text-xs text-red-400 leading-relaxed">{recognitionError}</p>
                 {modelState === 'error' && (
                   <button onClick={() => { voskModelRef.current = null; modelLoadPromiseRef.current = null; setModelState('idle'); startRecording(); }}
@@ -676,7 +678,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                   return (
                     <div key={i} className="flex items-center justify-center gap-2 text-sm">
                       <span className={`text-lg font-bold ${c.color}`}>{s}</span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">{c.emoji} {c.text}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400"><Icon name={c.emoji} /> {c.text}</span>
                       {i === attemptScores.length - 1 && !repeatDone && (
                         <span className="text-[10px] text-gray-300 dark:text-gray-600">第{i + 1}遍</span>
                       )}
@@ -690,14 +692,14 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
             {repeatDone ? (
               <button onClick={nextWord}
                 className="mt-4 w-full py-2.5 bg-primary-500 text-white rounded-xl text-sm font-medium hover:bg-primary-600 active:scale-[0.98] transition-all">
-                {currentIdx >= reviewWords.length - 1 ? '查看总结 🎉' : '下一个词 →'}
+                {currentIdx >= reviewWords.length - 1 ? '查看总结 ' : '下一个词 →'}
               </button>
             ) : (
               <div className="flex gap-2 mt-4">
                 {attempt > 0 && (
                   <button onClick={startRecording}
                     className="flex-1 py-2.5 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 rounded-xl text-sm font-medium">
-                    🔊 再读一遍
+                    <Icon name="volume" /> 再读一遍
                   </button>
                 )}
                 <button onClick={() => nextWord()}
@@ -710,7 +712,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
             {/* Mastered */}
             <button onClick={handleMastered}
               className="mt-3 text-xs text-green-500 px-4 py-1.5 border border-green-200 dark:border-green-800 rounded-full hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
-              ✅ 已掌握，移出错题本
+              <Icon name="check-circle" /> 已掌握，移出错题本
             </button>
           </>
         ) : (
@@ -741,7 +743,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
             {/* Status */}
             <p className="text-xs text-gray-400 mt-3 h-4">
               {playing
-                ? speaking ? `🔊 正在朗读（每词 ${repeatCount} 遍）` : '⏳ 记忆停留...'
+                ? speaking ? `正在朗读（每词 ${repeatCount} 遍）` : '记忆停留...'
                 : '▶ 点击播放开始磨耳朵'}
             </p>
 
@@ -749,7 +751,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
             <div className="flex items-center justify-center gap-5 mt-2">
               <button onClick={handlePrev}
                 className="w-11 h-11 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-lg flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 active:scale-95 transition-all">
-                ⏮
+                <Icon name="skip-back" />
               </button>
               <button onClick={() => setPlaying(p => !p)}
                 className={`w-16 h-16 rounded-full text-white text-2xl flex items-center justify-center shadow-lg active:scale-95 transition-all ${
@@ -757,18 +759,18 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                     ? 'bg-gray-500 hover:bg-gray-600 shadow-gray-300/50'
                     : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-90 shadow-amber-300/50'
                 }`}>
-                {playing ? '⏸' : '▶'}
+                {playing ? <Icon name='pause' /> : <Icon name='play' />}
               </button>
               <button onClick={handleNext}
                 className="w-11 h-11 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-lg flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 active:scale-95 transition-all">
-                ⏭
+                <Icon name="skip-forward" />
               </button>
             </div>
 
             {/* Settings */}
             <div className="flex flex-wrap justify-center items-center gap-2 mt-5">
               <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 rounded-full px-3 py-1.5">
-                <span className="text-xs text-gray-400">🔁 重复</span>
+                <span className="text-xs text-gray-400"><Icon name="repeat" /> 重复</span>
                 {[1, 2, 3, 5].map(n => (
                   <button key={n} onClick={() => setRepeatCount(n)}
                     className={`w-7 h-7 rounded-full text-xs font-medium transition-colors ${
@@ -786,7 +788,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                     ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-500'
                     : 'bg-gray-50 dark:bg-gray-700/50 text-gray-400'
                 }`}>
-                {showMeaning ? '👀 显示释义' : '🙈 隐藏释义'}
+                {showMeaning ? '显示释义' : '隐藏释义'}
               </button>
               <button onClick={() => setLoop(l => !l)}
                 className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
@@ -794,18 +796,18 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                     ? 'bg-amber-500 text-white'
                     : 'bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-300'
                 }`}>
-                🔄 循环播放
+                <Icon name="refresh" /> 循环播放
               </button>
               <button onClick={() => handleSpeakOnce(currentWord.word)}
                 className="text-xs px-3 py-1.5 rounded-full font-medium bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-300 transition-colors">
-                🔊 重听
+                <Icon name="volume" /> 重听
               </button>
             </div>
 
             {/* Mastered */}
             <button onClick={handleMastered}
               className="mt-4 text-xs text-green-500 px-4 py-1.5 border border-green-200 dark:border-green-800 rounded-full hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
-              ✅ 已掌握，移出错题本
+              <Icon name="check-circle" /> 已掌握，移出错题本
             </button>
           </>
         )}
@@ -813,7 +815,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
         {/* Attempt target setting (repeat mode) */}
         {mode === 'repeat' && !allDone && (
           <div className="flex items-center justify-center gap-1.5 bg-gray-50 dark:bg-gray-700/50 rounded-full px-3 py-1.5 mt-4">
-            <span className="text-xs text-gray-400">📖 每词读</span>
+            <span className="text-xs text-gray-400"><Icon name="book" /> 每词读</span>
             {[1, 2, 3, 5].map(n => (
               <button key={n} onClick={() => { setAttemptTarget(n); if (attempt === 0) setRepeatDone(false); }}
                 className={`w-7 h-7 rounded-full text-xs font-medium transition-colors ${
@@ -832,7 +834,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
       {/* Word List */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3">
         <p className="text-xs text-gray-400 font-medium px-1 pb-2">
-          📋 全部复习词（点击{mode === 'repeat' ? '从该词开始跟读' : '从该词开始播放'}）
+          <Icon name="clipboard" /> 全部复习词（点击{mode === 'repeat' ? '从该词开始跟读' : '从该词开始播放'}）
         </p>
         <div className="max-h-72 overflow-y-auto space-y-1">
           {reviewWords.map((w, i) => (
@@ -852,7 +854,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
                 </span>
               ) : (
                 <span className={`text-xs shrink-0 ${i === currentIdx && mode === 'listen' && playing ? 'text-amber-500 animate-pulse' : 'text-gray-300 dark:text-gray-600'}`}>
-                  {mode === 'listen' && i === currentIdx && playing ? '🔊' : mode === 'repeat' ? '🎤' : '▶'}
+                  {mode === 'listen' && i === currentIdx && playing ? <Icon name='volume' /> : mode === 'repeat' ? <Icon name='mic' /> : <Icon name='play' />}
                 </span>
               )}
             </button>
@@ -861,7 +863,7 @@ export default function ListenReview({ user, updateUser, onNavigate }: Props) {
       </div>
 
       <p className="text-[10px] text-gray-400 text-center">
-        💡 发音来自有道词典真人语音（需联网）；跟读评分使用本地离线识别引擎（vosk），无需联网、国内可用，首次使用加载约 41MB 识别模型，之后走本地缓存
+        <Icon name="lightbulb" /> 发音来自有道词典真人语音（需联网）；跟读评分使用本地离线识别引擎（vosk），无需联网、国内可用，首次使用加载约 41MB 识别模型，之后走本地缓存
       </p>
     </div>
   );

@@ -6,6 +6,7 @@ import { BRAND } from '../../brand';
 import { findBank } from '../../banks';
 import { getSelectedBank, isLoggedIn, loadBankIds, loadMeta, useStore } from '../../store';
 import './index.css';
+import Icon from '../../components/Icon';
 
 interface Entry {
   key: string;
@@ -41,12 +42,18 @@ export default function Index() {
   const learnedTotal = user?.learnedWords.length || 0;
   const wrongTotal = user?.wrongWords.length || 0;
   const coins = user?.coins ?? 0;
-  const avatarChar = (user?.nickname || user?.username || '').trim().slice(0, 1).toUpperCase() || '🙋';
+  const avatarChar = (user?.nickname || user?.username || '').trim().slice(0, 1).toUpperCase() || '';
+  const tomorrow = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+  const riskyCount = Object.values(user?.wordMemory || {}).filter((m: any) => m && m.due <= tomorrow).length;
 
   const entries: Entry[] = [
     {
       key: 'learn',
-      icon: '📖',
+      icon: 'book',
       title: '开始背单词',
       desc: `当前：${bank.name}`,
       tone: 'blue',
@@ -54,7 +61,7 @@ export default function Index() {
     },
     {
       key: 'quiz',
-      icon: '✍️',
+      icon: 'pen',
       title: '历年真题',
       desc: meta ? `${meta.paperCount} 题 · ${meta.yearRange}` : '近三十年真题',
       tone: 'amber',
@@ -62,7 +69,7 @@ export default function Index() {
     },
     {
       key: 'bank',
-      icon: '📚',
+      icon: 'library',
       title: 'SAT 题库',
       desc: '六大词库，自由切换',
       tone: 'violet',
@@ -70,7 +77,7 @@ export default function Index() {
     },
     {
       key: 'wrong',
-      icon: '📕',
+      icon: 'book',
       title: '错题本',
       desc: wrongTotal > 0 ? `${wrongTotal} 个待复习` : '暂无错题',
       tone: 'rose',
@@ -78,15 +85,23 @@ export default function Index() {
     },
     {
       key: 'typing',
-      icon: '🎮',
+      icon: 'gamepad',
       title: '打字游戏',
       desc: '看释义抢选单词 · 关卡闯关',
       tone: 'violet',
       onClick: () => Taro.navigateTo({ url: '/pages/typing/index' }),
     },
     {
+      key: 'voice',
+      icon: 'mic-vocal',
+      title: '语音背词',
+      desc: '听音想意思 · 看中文读单词',
+      tone: 'cyan',
+      onClick: () => Taro.navigateTo({ url: '/pages/voice/index' }),
+    },
+    {
       key: 'listen',
-      icon: '🎧',
+      icon: 'headphones',
       title: '听力复习',
       desc: wrongTotal > 0 ? `${wrongTotal} 个错题待磨耳朵` : '听音闯关 + 跟读录音',
       tone: 'blue',
@@ -94,7 +109,7 @@ export default function Index() {
     },
     {
       key: 'exam',
-      icon: '🎯',
+      icon: 'target',
       title: '模拟考试',
       desc: '20 题测验 · 满分赢 40 金币',
       tone: 'rose',
@@ -102,7 +117,7 @@ export default function Index() {
     },
     {
       key: 'pet',
-      icon: '🐾',
+      icon: 'paw',
       title: '宠物养成',
       desc: user?.pet ? `${user.pet.name} · Lv.${user.pet.level}` : '领养一只陪伴学习',
       tone: 'amber',
@@ -110,7 +125,7 @@ export default function Index() {
     },
     {
       key: 'about',
-      icon: '✨',
+      icon: 'sparkles',
       title: '产品介绍',
       desc: '品牌故事 · 名字寓意',
       tone: 'cyan',
@@ -118,7 +133,7 @@ export default function Index() {
     },
     {
       key: 'account',
-      icon: '🙋',
+      icon: 'user',
       title: '个人中心',
       desc: logged ? `${user?.nickname || user?.username || '已登录'} · 数据与入口` : '登录 / 注册 · 云端同步',
       tone: 'slate',
@@ -153,7 +168,7 @@ export default function Index() {
       <View className='card mt'>
         <View className='row-between'>
           <Text className='section-title' style={{ marginBottom: 0 }}>今日学习</Text>
-          <Text className='muted'>{todayLearned >= goal ? '目标达成 🎉' : `还差 ${goal - todayLearned} 个`}</Text>
+          <Text className='muted'>{todayLearned >= goal ? '目标达成' : `还差 ${goal - todayLearned} 个`}</Text>
         </View>
         <View className='row stats'>
           <View className='stat'>
@@ -175,6 +190,13 @@ export default function Index() {
         <Text className='muted' style={{ marginTop: '10rpx', display: 'block' }}>
           每日目标 {goal} 个 · 已完成 {progress}%
         </Text>
+      </View>
+
+      {/* 遗忘预警（轻镜像） */}
+      <View className='notice' onClick={() => Taro.navigateTo({ url: '/pages/learn/index' })}>
+        <Icon name='alarm' size={32} className='icon-inline' />
+        <Text className='notice__text'>明天最容易忘的 {riskyCount} 个词 · 摊开看看为什么安排这些复习</Text>
+        <Text className='notice__action'>去复习 →</Text>
       </View>
 
       {/* 未登录提示 */}
@@ -208,7 +230,7 @@ export default function Index() {
       <View className='grid'>
         {entries.map((entry) => (
           <View key={entry.key} className={`entry entry--${entry.tone}`} onClick={entry.onClick}>
-            <Text className='entry__icon'>{entry.icon}</Text>
+            <Icon name={entry.icon} size={48} className="entry__icon" />
             <Text className='entry__title'>{entry.title}</Text>
             <Text className='entry__desc'>{entry.desc}</Text>
           </View>

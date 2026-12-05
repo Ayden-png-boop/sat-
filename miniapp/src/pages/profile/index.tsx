@@ -3,6 +3,7 @@ import { Text, View } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { isLoggedIn, logout, updateUser, useStore } from '../../store';
 import './index.css';
+import Icon from '../../components/Icon';
 
 interface EntryItem {
   key: string;
@@ -73,7 +74,7 @@ export default function Profile() {
   const entries: EntryItem[] = [
     {
       key: 'pet',
-      icon: '🐾',
+      icon: 'paw',
       title: '宠物养成',
       desc: user?.pet ? `${user.pet.name} · Lv.${user.pet.level}` : '领养一只陪伴学习',
       tone: 'amber',
@@ -81,15 +82,23 @@ export default function Profile() {
     },
     {
       key: 'typing',
-      icon: '🎮',
+      icon: 'gamepad',
       title: '打字游戏',
       desc: '看释义抢选单词 · 关卡闯关',
       tone: 'blue',
       onClick: () => Taro.navigateTo({ url: '/pages/typing/index' }),
     },
     {
+      key: 'voice',
+      icon: 'mic-vocal',
+      title: '语音背词',
+      desc: '听音想意思 · 看中文读单词',
+      tone: 'cyan',
+      onClick: () => Taro.navigateTo({ url: '/pages/voice/index' }),
+    },
+    {
       key: 'listen',
-      icon: '🎧',
+      icon: 'headphones',
       title: '听力复习',
       desc: wrongTotal > 0 ? `${wrongTotal} 个错题待磨耳朵` : '听音闯关 + 跟读录音',
       tone: 'violet',
@@ -97,7 +106,7 @@ export default function Profile() {
     },
     {
       key: 'exam',
-      icon: '🎯',
+      icon: 'target',
       title: '模拟考试',
       desc: '20 题限时测验 · 赢金币',
       tone: 'rose',
@@ -105,24 +114,13 @@ export default function Profile() {
     },
     {
       key: 'about',
-      icon: '✨',
+      icon: 'sparkles',
       title: '关于我们',
       desc: '品牌故事 · 名字寓意',
       tone: 'cyan',
       onClick: () => Taro.switchTab({ url: '/pages/about/index' }),
     },
   ];
-
-  if (isAdmin) {
-    entries.push({
-      key: 'admin',
-      icon: '👑',
-      title: '管理员控制台',
-      desc: '用户数据 · 学习趋势看板',
-      tone: 'gold',
-      onClick: () => Taro.navigateTo({ url: '/pages/admin/index' }),
-    });
-  }
 
   const onLogout = () => {
     void Taro.showModal({
@@ -151,7 +149,7 @@ export default function Profile() {
           <Text className='account__meta'>
             {logged ? `已登录 · ${user?.username || ''}` : '本地访客 · 未登录云端同步'}
           </Text>
-          <Text className='account__coins'>🪙 {coins} 金币</Text>
+          <View className="account__coins icon-row"><Icon name="coins" size={30} /><Text className='account__coins'>{coins} 金币</Text></View>
         </View>
       </View>
 
@@ -168,7 +166,7 @@ export default function Profile() {
       <View className='card mt'>
         <View className='row-between'>
           <Text className='section-title' style={{ marginBottom: 0 }}>今日学习</Text>
-          <Text className='muted'>{todayLearned >= goal ? '目标达成 🎉' : `还差 ${goal - todayLearned} 个`}</Text>
+          <Text className='muted'>{todayLearned >= goal ? '目标达成' : `还差 ${goal - todayLearned} 个`}</Text>
         </View>
         <View className='row stats'>
           <View className='stat'>
@@ -256,7 +254,7 @@ export default function Profile() {
         <View className='entry-grid'>
           {entries.map((entry) => (
             <View key={entry.key} className={`entry entry--${entry.tone}`} onClick={entry.onClick}>
-              <Text className='entry__icon'>{entry.icon}</Text>
+              <Icon name={entry.icon} size={48} className="entry__icon" />
               <Text className='entry__title'>{entry.title}</Text>
               <Text className='entry__desc'>{entry.desc}</Text>
             </View>

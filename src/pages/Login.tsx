@@ -1,11 +1,56 @@
 import { useState } from 'react';
 import { User, Page } from '../types';
-import { login, register, getCurrentUser, getUsers } from '../utils';
+import { login, register, getCurrentUser, getUsers, saveCurrentUser, createGuestUser, isGuest, applyGuestProgress } from '../utils';
+import { AccountMissingError, ServerOfflineError, loginWithServer, registerWithServer, type ServerLoginUser } from '../adminApi';
+import { rememberLoginClient } from '../clientDevice';
 import { BRAND } from '../brand';
+import { Icon } from '../icons';
+
 
 interface Props {
-  onLogin: (user: User) => void;
+  onLogin: (user: User, destination: 'home' | 'admin') => void;
   onNavigate: (page: Page) => void;
+}
+
+function fromServer(user: ServerLoginUser): User {
+  return {
+    id: String(user.id),
+    username: user.username || user.nickname || '用户',
+    password: '',
+    coins: user.coins ?? 100,
+    learnedWords: user.learnedWords || [],
+    wrongWords: user.wrongWords || [],
+    dailyStats: (user.dailyStats || []).map((stat) => ({
+      date: stat.date,
+      wordsLearned: stat.wordsLearned,
+      quizCorrect: stat.quizCorrect,
+      quizTotal: stat.quizTotal,
+      coinsEarned: stat.coinsEarned,
+    })),
+    dailyGoal: user.dailyGoal || 20,
+    dailyTimeGoal: user.dailyTimeGoal || 0,
+    todayLearnedWords: user.todayLearnedWords || [],
+    todayStudyMinutes: user.todayStudyMinutes || 0,
+    lastStudyDate: user.lastStudyDate,
+    pet: (user.pet as User['pet']) || null,
+    createdAt: user.createdAt || new Date().toISOString(),
+    wordMemory: (user.wordMemory as User['wordMemory']) || {},
+    reviewLimit: user.reviewLimit ?? 15,
+    examDate: user.examDate,
+    targetScore: user.targetScore,
+    customWords: (user.customWords as User['customWords']) || [],
+    scoreHistory: (user.scoreHistory as User['scoreHistory']) || [],
+    streakRewards: user.streakRewards || [],
+    teachBack: (user.teachBack as User['teachBack']) || {},
+    errorTags: (user.errorTags as User['errorTags']) || {},
+    storyHistory: (user.storyHistory as User['storyHistory']) || [],
+    customQuestions: (user.customQuestions as User['customQuestions']) || [],
+    hunts: (user.hunts as User['hunts']) || [],
+    dailyPass: (user.dailyPass as User['dailyPass']) || [],
+    proofQueue: user.proofQueue || [],
+    matchProgress: (user.matchProgress as User['matchProgress']) || { clearedStages: [], bestCombo: 0 },
+    defenseBest: (user.defenseBest as User['defenseBest']) || { wave: 0, kills: 0 },
+  };
 }
 
 export default function Login({ onLogin }: Props) {
@@ -15,11 +60,24 @@ export default function Login({ onLogin }: Props) {
   const [confirmPwd, setConfirmPwd] = useState('');
   const [message, setMessage] = useState('');
   const [msgType, setMsgType] = useState<'success' | 'error'>('error');
+  const [loading, setLoading] = useState(false);
 
   // 本浏览器已注册的账号（localStorage 中的用户列表，登录模式下展示）
   const savedUsers = getUsers();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const finishLocal = () => {
+    rememberLoginClient();
+    const user = getCurrentUser();
+    if (user) onLogin(user, 'home');
+  };
+
+  const finishServerAccount = (account: User) => {
+    saveCurrentUser(account);
+    rememberLoginClient();
+    onLogin(account, 'home');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage('');
 
@@ -40,28 +98,67 @@ export default function Login({ onLogin }: Props) {
         setMsgType('error');
         return;
       }
-      const result = register(username.trim(), password);
-      if (result.success) {
-        const user = getCurrentUser();
-        if (user) onLogin(user);
+      const guest = getCurrentUser();
+      const migratingGuest = isGuest(guest) ? guest : null;
+      setLoading(true);
+      try {
+        // 优先落服务端：进度可跨设备恢复；服务端不可用时降级为本地账号
+        const data = await registerWithServer(username.trim(), password);
+        finishServerAccount(migratingGuest ? applyGuestProgress(fromServer(data.user), migratingGuest) : fromServer(data.user));
+      } catch (err) {
+        const offline = err instanceof ServerOfflineError;
+        const conflict = err instanceof Error && err.message.includes('已存在');
+        // 服务端不可用时走本地账号，但绝不覆盖服务端已有同名账号
+        const result = register(username.trim(), password);
+        if (result.success) {
+          if (migratingGuest) {
+            const merged = applyGuestProgress(getCurrentUser()!, migratingGuest);
+            saveCurrentUser(merged);
+          }
+          finishLocal();
+          setMessage(offline
+            ? '后端未连接，已创建本机账号：进度只存于此浏览器，建议去「我的 → 导出完整备份」保存'
+            : conflict
+              ? '服务端已有同名账号，已创建本机账号（与云端账号不互通），可直接登录云端账号同步进度'
+              : '已创建本机账号，进度只存于此浏览器');
+          setMsgType('success');
+        } else {
+          setMessage(conflict ? '服务端已有此用户名，请直接登录；或换一个用户名注册' : result.message);
+          setMsgType('error');
+        }
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const data = await loginWithServer(username.trim(), password);
+      const account = fromServer(data.user);
+      saveCurrentUser(account);
+      const client = rememberLoginClient();
+      const toAdmin = data.user.role === 'admin' && client === 'desktop';
+      onLogin(account, toAdmin ? 'admin' : 'home');
+    } catch (err) {
+      if (err instanceof AccountMissingError || err instanceof ServerOfflineError) {
+        const result = login(username.trim(), password);
+        if (result.success) finishLocal();
+        else {
+          setMessage(result.message);
+          setMsgType('error');
+        }
       } else {
-        setMessage(result.message);
+        setMessage((err as Error).message || '登录失败');
         setMsgType('error');
       }
-    } else {
-      const result = login(username.trim(), password);
-      if (result.success) {
-        const user = getCurrentUser();
-        if (user) onLogin(user);
-      } else {
-        setMessage(result.message);
-        setMsgType('error');
-      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center p-4">
+    <div className="app-bg min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md animate-fade-in">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -73,9 +170,12 @@ export default function Login({ onLogin }: Props) {
 
         {/* Form Card */}
         <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
-          <h2 className="text-xl font-semibold text-gray-700 mb-6 text-center">
-            {isRegister ? '注册新账号' : '欢迎回来'}
+          <h2 className={`text-xl font-semibold text-gray-700 text-center ${isRegister ? 'mb-6' : 'mb-2'}`}>
+            {isRegister ? '注册新账号' : '登录'}
           </h2>
+          {!isRegister && (
+            <p className="text-xs text-gray-400 text-center mb-6">学员和管理员使用同一个入口。用电脑浏览器登录的管理员会进入后台。</p>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -146,9 +246,10 @@ export default function Login({ onLogin }: Props) {
 
             <button
               type="submit"
-              className="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors active:scale-[0.98]"
+              disabled={loading}
+              className="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors active:scale-[0.98] disabled:opacity-60"
             >
-              {isRegister ? '注册' : '登录'}
+              {loading ? '登录中…' : isRegister ? '注册' : '登录'}
             </button>
           </form>
 
@@ -160,10 +261,26 @@ export default function Login({ onLogin }: Props) {
               {isRegister ? '已有账号？去登录' : '没有账号？去注册'}
             </button>
           </div>
+
+          {/* 游客试学：不用注册，先体验核心学习流程 */}
+          <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700 text-center">
+            <p className="text-xs text-gray-400 mb-3">想先看看？不用注册也能试学</p>
+            <button
+              onClick={() => {
+                const guest = createGuestUser();
+                saveCurrentUser(guest);
+                rememberLoginClient();
+                onLogin(guest, 'home');
+              }}
+              className="w-full py-3 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-xl transition-colors"
+            >
+              先背 3 个词，再决定要不要注册 →
+            </button>
+          </div>
         </div>
 
         <p className="text-center text-gray-400 text-xs mt-6">
-          让背单词不再枯燥 ✨
+          让背单词不再枯燥 <Icon name="sparkles" />
         </p>
       </div>
     </div>

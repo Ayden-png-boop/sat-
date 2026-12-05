@@ -7,6 +7,7 @@ import { learnWord, loadBankIds, markWrong, recordQuizResult, removeWrong, useSt
 import { buildChoices, fetchWordPool, shuffle } from '../../wordPool';
 import type { Word } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 /**
  * 听力复习（小程序版）
@@ -372,7 +373,7 @@ export default function ListenPage() {
     return (
       <View className='page'>
         <View className='card empty'>
-          <Text className='empty__icon'>🎧</Text>
+          <Icon name="headphones" size={72} className="empty__icon" />
           <Text className='empty__title'>正在准备听力材料…</Text>
         </View>
       </View>
@@ -383,7 +384,7 @@ export default function ListenPage() {
     return (
       <View className='page'>
         <View className='card empty'>
-          <Text className='empty__icon'>🛠️</Text>
+          <Icon name="tools" size={72} className="empty__icon" />
           <Text className='empty__title'>听力材料加载失败</Text>
           <Text className='empty__desc'>{error}</Text>
           <View className='btn btn-primary' style={{ marginTop: '28rpx' }} onClick={() => void loadWords()}>
@@ -399,35 +400,30 @@ export default function ListenPage() {
   return (
     <View className='page'>
       <View className='tabs'>
-        <View className={`tab ${tab === 'game' ? 'tab--on' : ''}`} onClick={() => switchTab('game')}>
-          🎯 听音闯关
-        </View>
-        <View className={`tab ${tab === 'drill' ? 'tab--on' : ''}`} onClick={() => switchTab('drill')}>
-          🎧 磨耳朵 / 跟读
-        </View>
+        <View className={`tab ${tab === 'game' ? 'tab--on' : ''}`} onClick={() => switchTab('game')}><Icon name="target" size={32} className="icon-inline" /><Text>听音闯关</Text></View>
+        <View className={`tab ${tab === 'drill' ? 'tab--on' : ''}`} onClick={() => switchTab('drill')}><Icon name="headphones" size={32} className="icon-inline" /><Text>磨耳朵 / 跟读</Text></View>
       </View>
 
       {/* ══════ 听音闯关 ══════ */}
       {tab === 'game' && !questions.length && (
         <>
           <View className='listen-hero'>
-            <Text className='listen-hero__icon'>🎧</Text>
+            <Icon name="headphones" size={72} className="listen-hero__icon" />
             <Text className='listen-hero__title'>听音闯关</Text>
             <Text className='listen-hero__desc'>只放发音不给看单词，凭听力选出正确的中文意思</Text>
           </View>
 
           <View className='card mt'>
             <Text className='section-title'>玩法说明</Text>
-            <Text className='rule'>🔊 每题自动播放美音发音，可随时点「再听一遍」</Text>
-            <Text className='rule'>📝 一轮 {ROUND_SIZE} 题，答对直接记为「已掌握」并移出错题本</Text>
-            <Text className='rule'>❌ 答错会自动回到错题本，稍后继续磨耳朵</Text>
-            <Text className='rule'>🪙 正确率 ≥80% 奖 10 金币，≥50% 奖 5 金币</Text>
-            <Text className='rule'>
-              📚 优先练错题本（当前 {words.length} 个），不足时自动补充题库词
-            </Text>
+            <View className="rule icon-row"><Icon name="volume" size={30} /><Text className='rule'>每题自动播放美音发音，可随时点「再听一遍」</Text></View>
+            <View className="rule icon-row"><Icon name="pen" size={30} /><Text className='rule'>一轮 {ROUND_SIZE} 题，答对直接记为「已掌握」并移出错题本</Text></View>
+            <View className="rule icon-row"><Icon name="x" size={30} /><Text className='rule'>答错会自动回到错题本，稍后继续磨耳朵</Text></View>
+            <View className="rule icon-row"><Icon name="coins" size={30} /><Text className='rule'>正确率 ≥80% 奖 10 金币，≥50% 奖 5 金币</Text></View>
+            <View className="rule icon-row"><Icon name="library" size={30} /><Text className='rule'>优先练错题本（当前 {words.length} 个），不足时自动补充题库词
+            </Text></View>
           </View>
 
-          {!!error && <Text className='muted' style={{ display: 'block', marginTop: '16rpx' }}>⚠️ {error}</Text>}
+          {!!error && <View className="muted icon-row" style={{ display: 'block', marginTop: '16rpx' }}><Icon name="warning" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '16rpx' }}>{error}</Text></View>}
 
           <View className='btn btn-primary' style={{ marginTop: '32rpx' }} onClick={startGame}>
             开始听音闯关
@@ -443,7 +439,7 @@ export default function ListenPage() {
 
       {tab === 'game' && finished && (
         <View className='card result card--result'>
-          <Text className='result__icon'>{correctCount / Math.max(1, questions.length) >= 0.8 ? '🏆' : '💪'}</Text>
+          <Icon name={correctCount / Math.max(1, questions.length) >= 0.8 ? 'trophy' : 'dumbbell'} size={80} className='result__icon' />
           <Text className='result__title'>本轮听音完成</Text>
           <Text className='result__rate'>{Math.round((correctCount / Math.max(1, questions.length)) * 100)}%</Text>
           <Text className='muted'>答对 {correctCount} / {questions.length} 题 · 奖励 {reward} 金币</Text>
@@ -460,16 +456,16 @@ export default function ListenPage() {
         <>
           <View className='game-bar'>
             <Text className='muted'>第 {idx + 1} / {questions.length} 题</Text>
-            <Text className='tag'>✓ {correctCount}</Text>
+            <View className="tag icon-row"><Icon name="check" size={30} /><Text className='tag'>{correctCount}</Text></View>
           </View>
           <View className='progress' style={{ marginTop: '16rpx' }}>
             <View className='progress__bar' style={{ width: `${((idx + 1) / questions.length) * 100}%` }} />
           </View>
 
           <View className='listen-card'>
-            <Text className='listen-card__hint'>🔊 点喇叭再听一遍，选出你听到的单词意思</Text>
+            <View className="listen-card__hint icon-row"><Icon name="volume" size={30} /><Text className='listen-card__hint'>点喇叭再听一遍，选出你听到的单词意思</Text></View>
             <View className='listen-card__speaker' onClick={() => speak(questions[idx].word.word)}>
-              <Text className='listen-card__speaker-icon'>🔊</Text>
+              <Icon name="volume" size={30} className="listen-card__speaker-icon" />
               <Text className='listen-card__speaker-text'>再听一遍</Text>
             </View>
             {picked !== null && (
@@ -495,8 +491,8 @@ export default function ListenPage() {
                 <View key={option.text} className={cls} onClick={() => choose(i)}>
                   <Text className='option__label'>{OPTION_LABELS[i]}</Text>
                   <Text className='option__text'>{option.text}</Text>
-                  {picked !== null && isAnswer && <Text className='option__mark'>✓</Text>}
-                  {picked !== null && isPicked && !isAnswer && <Text className='option__mark'>✗</Text>}
+                  {picked !== null && isAnswer && <Icon name="check" size={30} className="option__mark" />}
+                  {picked !== null && isPicked && !isAnswer && <Icon name="x" size={30} className="option__mark" />}
                 </View>
               );
             })}
@@ -505,7 +501,7 @@ export default function ListenPage() {
           {picked !== null && (
             <View className={`feedback ${questions[idx].options[picked]?.correct ? 'feedback--right' : 'feedback--wrong'}`}>
               <Text className='feedback__title'>
-                {questions[idx].options[picked]?.correct ? '听对了 🎉 已记为掌握' : '听错了，这个词回到错题本'}
+                {questions[idx].options[picked]?.correct ? '听对了 已记为掌握' : '听错了，这个词回到错题本'}
               </Text>
             </View>
           )}
@@ -525,7 +521,7 @@ export default function ListenPage() {
       {/* ══════ 磨耳朵 / 跟读 ══════ */}
       {tab === 'drill' && !words.length && (
         <View className='card empty mt'>
-          <Text className='empty__icon'>📕</Text>
+          <Icon name="book" size={72} className="empty__icon" />
           <Text className='empty__title'>错题本还没有单词</Text>
           <Text className='empty__desc'>背单词或刷真题时点「不认识」，词就会进错题本，之后可以在这里磨耳朵</Text>
           <View className='btn btn-primary' style={{ marginTop: '28rpx' }} onClick={() => Taro.switchTab({ url: '/pages/learn/index' })}>
@@ -539,7 +535,7 @@ export default function ListenPage() {
           <View className='card card--center'>
             <View className='row-between'>
               <Text className='muted'>{cur + 1} / {words.length}</Text>
-              <Text className='tag'>{playing ? (status === 'speaking' ? '🔊 朗读中' : '⏳ 记忆停留') : '⏸ 已暂停'}</Text>
+              <Text className='tag'>{playing ? (status === 'speaking' ? '朗读中' : '记忆停留') : '已暂停'}</Text>
             </View>
             <View className='progress' style={{ marginTop: '14rpx' }}>
               <View className='progress__bar' style={{ width: `${((cur + 1) / words.length) * 100}%` }} />
@@ -559,14 +555,14 @@ export default function ListenPage() {
                 className={`ctrl ctrl--main ${playing ? 'ctrl--pause' : ''}`}
                 onClick={() => (playing ? stopAll() : void playChain())}
               >
-                {playing ? '⏸' : '▶'}
+                {playing ? <Icon name="pause" size={44} tone="light" /> : <Icon name="play" size={44} tone="light" />}
               </View>
               <View className='ctrl ctrl--small' onClick={() => jumpTo(cur + 1)}>⏭</View>
             </View>
 
             <View className='drill-settings'>
               <View className='setting'>
-                <Text className='setting__label'>🔁 每词</Text>
+                <View className="setting__label icon-row"><Icon name="repeat" size={30} /><Text className='setting__label'>每词</Text></View>
                 {REPEAT_OPTIONS.map((n) => (
                   <Text
                     key={n}
@@ -579,12 +575,10 @@ export default function ListenPage() {
                 <Text className='setting__label'>遍</Text>
               </View>
               <Text className={`setting-pill ${showMeaning ? 'setting-pill--on' : ''}`} onClick={() => setShowMeaning((v) => !v)}>
-                {showMeaning ? '👀 显示释义' : '🙈 隐藏释义'}
+                {showMeaning ? '显示释义' : '隐藏释义'}
               </Text>
-              <Text className={`setting-pill ${loop ? 'setting-pill--on' : ''}`} onClick={() => setLoop((v) => !v)}>
-                🔄 循环播放
-              </Text>
-              <Text className='setting-pill' onClick={() => speak(word.word)}>🔊 重听</Text>
+              <View className={`setting-pill ${loop ? 'setting-pill--on' : ''} icon-row`} onClick={() => setLoop((v) => !v)}><Icon name="repeat" size={28} /><Text>循环播放</Text></View>
+              <View className='setting-pill icon-row' onClick={() => speak(word.word)}><Icon name="volume" size={28} /><Text>重听</Text></View>
             </View>
           </View>
 
@@ -600,17 +594,17 @@ export default function ListenPage() {
                 className={`rec-btn ${recording ? 'rec-btn--on' : ''}`}
                 onClick={() => (recording ? stopRecord() : void startRecord())}
               >
-                {recording ? '⏹ 停止' : '🎤 开始录音'}
+                {recording ? '停止' : '开始录音'}
               </View>
-              <View className='rec-mini' onClick={() => playMine()}>▶ 听我的</View>
-              <View className='rec-mini' onClick={() => speak(word.word)}>🔊 听标准</View>
+              <View className='rec-mini icon-row' onClick={() => playMine()}><Icon name="play" size={28} /><Text>听我的</Text></View>
+              <View className='rec-mini icon-row' onClick={() => speak(word.word)}><Icon name="volume" size={28} /><Text>听标准</Text></View>
             </View>
 
-            {recording && <Text className='rec-tip'>🔴 正在录音…最长 8 秒，读完点「停止」</Text>}
+            {recording && <View className="rec-tip icon-row"><Icon name="circle" size={30} /><Text className='rec-tip'>正在录音…最长 8 秒，读完点「停止」</Text></View>}
             {!recording && !!myPath && !recError && (
-              <Text className='rec-tip'>🎧 已录到你的读法，点「听我的」再对比一次吧</Text>
+              <View className="rec-tip icon-row"><Icon name="headphones" size={30} /><Text className='rec-tip'>已录到你的读法，点「听我的」再对比一次吧</Text></View>
             )}
-            {!!recError && <Text className='rec-tip rec-tip--err'>⚠️ {recError}</Text>}
+            {!!recError && <View className="rec-tip rec-tip--err icon-row"><Icon name="warning" size={30} /><Text className='rec-tip rec-tip--err'>{recError}</Text></View>}
 
             {!!myPath && (
               <View className='eval-row'>
@@ -622,7 +616,7 @@ export default function ListenPage() {
                     recordPathRef.current = '';
                   }}
                 >
-                  🔁 再练一遍
+                  再练一遍
                 </View>
                 <View
                   className='btn btn-primary flex-1'
@@ -632,25 +626,24 @@ export default function ListenPage() {
                     markMastered();
                   }}
                 >
-                  ✅ 达标，移出错题本
+                  <Icon name="check" size={30} tone="light" className="icon-inline" />达标，移出错题本
                 </View>
               </View>
             )}
 
             {evaluated === false && <Text className='rec-tip'>没关系，多听两遍再来</Text>}
-            {!!masteredTip && <Text className='rec-tip rec-tip--ok'>✅ {masteredTip}</Text>}
+            {!!masteredTip && <View className="rec-tip rec-tip--ok icon-row"><Icon name="check" size={30} /><Text className='rec-tip rec-tip--ok'>{masteredTip}</Text></View>}
 
             {!myPath && !recording && (
-              <Text className='muted' style={{ display: 'block', marginTop: '18rpx' }}>
-                💡 小程序无法做自动发音评分（需要第三方语音评测服务）；当前用「录音回放 + 自评」的方式，
+              <View className="muted icon-row" style={{ display: 'block', marginTop: '18rpx' }}><Icon name="lightbulb" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '18rpx' }}>小程序无法做自动发音评分（需要第三方语音评测服务）；当前用「录音回放 + 自评」的方式，
                 对提高发音熟练度同样有效。
-              </Text>
+              </Text></View>
             )}
           </View>
 
           {/* 复习词列表 */}
           <View className='card'>
-            <Text className='section-title'>📋 全部复习词（{words.length}）</Text>
+            <View className="section-title icon-row"><Icon name="clipboard" size={30} /><Text className='section-title'>全部复习词（{words.length}）</Text></View>
             <ScrollView scrollY style={{ maxHeight: '520rpx' }}>
               {words.map((w, i) => (
                 <View key={w.id} className={`drill-item ${i === cur ? 'drill-item--on' : ''}`} onClick={() => jumpTo(i)}>

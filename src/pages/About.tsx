@@ -1,111 +1,130 @@
 import { Page } from '../types';
-import { BRAND, NAME_MEANING, INTRO_PARAGRAPHS, STORY_TITLE, STORY_PARAGRAPHS, STORY_QUOTE } from '../brand';
+import {
+  BRAND,
+  NAME_MEANING,
+  INTRO_PARAGRAPHS,
+  STORY_TITLE,
+  STORY_PARAGRAPHS,
+  STORY_QUOTE,
+} from '../brand';
+import AboutChatIntro from '../components/AboutChatIntro';
+import '../about-paper.css';
 
 interface Props {
   onNavigate: (page: Page) => void;
 }
 
+// 正文里不再写年龄；顶部名牌和自我介绍对话里保留「12 岁」
+const withoutAge = (text: string) =>
+  text
+    .replace(/今年\s*12\s*岁\s*[，,]?/g, '')
+    .replace(/12\s*岁\s*[，,]?/g, '')
+    .replace(/[，,]\s*(?=[。！？])/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
 export default function About({ onNavigate }: Props) {
   return (
-    <div className="space-y-4 animate-fade-in">
-      {/* 品牌主视觉 */}
-      <div className="bg-gradient-to-br from-sky-400 via-cyan-400 to-blue-500 rounded-2xl p-6 text-white text-center shadow-sm">
-        <img src={BRAND.logo} alt={BRAND.name} className="w-24 h-24 mx-auto rounded-2xl bg-white/95 p-1 shadow-lg" />
-        <h1 className="text-2xl font-bold mt-3 tracking-wide">{BRAND.name}</h1>
-        <p className="text-sm text-white/90 mt-1">AI 背单词小程序 · {BRAND.tagline}</p>
-        <div className="mt-3 inline-flex items-center gap-2 bg-white/20 rounded-full px-3 py-1 text-xs">
-          <span>👦 {BRAND.authorAge} 岁少年开发者 {BRAND.author} 出品</span>
-        </div>
-      </div>
+    <div className="about-notebook animate-fade-in">
+      <div className="about-tape center" />
+      <div className="about-tape left" />
 
-      {/* Slogan */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2"><span>✨</span> Slogan</h2>
-        <div className="mt-3 space-y-2">
-          <div className="bg-sky-50 dark:bg-sky-900/20 rounded-xl p-3">
-            <p className="text-base font-semibold text-sky-700 dark:text-sky-300">{BRAND.sloganEn}</p>
-            <p className="text-sm text-sky-600/80 dark:text-sky-400/80 mt-0.5">{BRAND.sloganZh}</p>
+      {/* 品牌主视觉 */}
+      <header className="about-cover">
+        <span className="about-doodle d1">✔</span>
+        <span className="about-doodle d2">✎</span>
+        <img className="about-logo" src={BRAND.logo} alt={BRAND.name} />
+        <h1>{BRAND.name}</h1>
+        <p className="tag">{BRAND.sloganEn}</p>
+        <span className="about-badge">{BRAND.authorAge} 岁少年开发者 · {BRAND.author} 出品</span>
+        <p className="about-cover-hint">点一下画面，听 AYDEN 亲口说 →</p>
+      </header>
+
+      {/* Slogan（原内容保留） */}
+      <section className="about-section">
+        <h2 className="about-sec-title"><span className="mark">✎</span> Slogan</h2>
+        <div className="about-slogan-grid">
+          <div className="about-slogan-item">
+            <b>{BRAND.sloganEn}</b>
+            <span>{BRAND.sloganZh}</span>
           </div>
-          <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3">
-            <p className="text-base font-semibold text-amber-700 dark:text-amber-300">{BRAND.sloganAlt}</p>
+          <div className="about-slogan-item">
+            <b>另一句</b>
+            <span>{BRAND.sloganAlt}</span>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 名字寓意 */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2"><span>🔤</span> 名字的寓意</h2>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Play-Word（玩单词） &amp; Play-World（玩世界），是一句谐音双关。</p>
-        <div className="mt-3 space-y-2">
-          {NAME_MEANING.map(item => (
-            <div key={item.title} className="flex gap-3 bg-gray-50 dark:bg-gray-700/40 rounded-xl p-3">
-              <span className="text-2xl shrink-0">{item.icon}</span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{item.title}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{item.desc}</p>
+      <section className="about-section">
+        <h2 className="about-sec-title"><span className="mark">✎</span> 名字的寓意</h2>
+        <p className="about-p plain">Play-Word（玩单词） &amp; Play-World（玩世界），是一句谐音双关。</p>
+        <div className="about-meaning-grid">
+          {NAME_MEANING.map((item, i) => (
+            <div className="about-meaning-item" key={item.title}>
+              <span className="about-emoji">{i === 0 ? '🎲' : '🌍'}</span>
+              <div>
+                <b>{item.title}</b>
+                <span>{item.desc}</span>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* 首页简短介绍 */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2"><span>📖</span> 小小开发者的话</h2>
-        <div className="mt-3 space-y-2.5">
-          {INTRO_PARAGRAPHS.map((p, i) => (
-            <p key={i} className={`text-sm leading-relaxed ${i === 0 || i === 2 ? 'font-semibold text-gray-800 dark:text-gray-100' : 'text-gray-600 dark:text-gray-300'}`}>
-              {p}
-            </p>
-          ))}
-        </div>
-      </div>
+      {/* 自我介绍：作业本对话版 */}
+      <AboutChatIntro />
+
+      {/* 小小开发者的话（文案保留，作业本排版） */}
+      <section className="about-section">
+        <h2 className="about-sec-title"><span className="mark">✎</span> 小小开发者的话</h2>
+        {INTRO_PARAGRAPHS.map((p, i) => (
+          <p key={i} className={`about-p ${i === 0 || i === 2 ? 'strong' : ''}`}>
+            {withoutAge(p)}
+          </p>
+        ))}
+      </section>
 
       {/* 完整品牌故事 */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2"><span>🌱</span> 品牌故事</h2>
-        <h3 className="text-sm font-semibold text-primary-600 dark:text-primary-400 mt-3">{STORY_TITLE}</h3>
-        <div className="mt-3 space-y-3">
-          {STORY_PARAGRAPHS.map((p, i) => (
-            <p key={i} className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{p}</p>
-          ))}
+      <section className="about-section">
+        <h2 className="about-sec-title"><span className="mark">✎</span> 品牌故事</h2>
+        <p className="about-p strong plain" style={{ fontSize: 15 }}>{withoutAge(STORY_TITLE)}</p>
+        {STORY_PARAGRAPHS.map((p, i) => (
+          <p className="about-p" key={i}>{withoutAge(p)}</p>
+        ))}
+        <div className="about-quote">
+          <p>“{withoutAge(STORY_QUOTE)}”</p>
+          <small>—— {BRAND.author}</small>
         </div>
-        <div className="mt-4 border-l-4 border-amber-400 bg-amber-50 dark:bg-amber-900/20 rounded-r-xl p-3">
-          <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed">“{STORY_QUOTE}”</p>
-          <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-1.5">—— {BRAND.author}，{BRAND.authorAge} 岁</p>
-        </div>
-      </div>
+      </section>
 
       {/* 功能一览 */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2"><span>🚀</span> 能做什么</h2>
-        <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
+      <section className="about-section">
+        <h2 className="about-sec-title"><span className="mark">✎</span> 能做什么</h2>
+        <div className="about-feat-grid">
           {[
-            { icon: '📚', label: '分难度词库' },
-            { icon: '📄', label: '近三十年真题' },
-            { icon: '✍️', label: '四种题型刷题' },
-            { icon: '📝', label: '错题本复习' },
-            { icon: '🐾', label: '像素宠物陪伴' },
-            { icon: '🎧', label: '听力跟读' },
-          ].map(f => (
-            <div key={f.label} className="flex items-center gap-2 bg-gray-50 dark:bg-gray-700/40 rounded-xl px-3 py-2.5">
-              <span className="text-lg">{f.icon}</span>
-              <span className="text-gray-700 dark:text-gray-200">{f.label}</span>
+            { icon: '▤', label: '分难度词库' },
+            { icon: '▦', label: '近三十年真题' },
+            { icon: '✎', label: '四种题型刷题' },
+            { icon: '▣', label: '错题本复习' },
+            { icon: '♧', label: '像素宠物陪伴' },
+            { icon: '♫', label: '听力跟读' },
+            { icon: '◉', label: '语音背词' },
+          ].map((f) => (
+            <div className="about-feat" key={f.label}>
+              <i>{f.icon}</i>{f.label}
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* 页脚情怀短句 */}
-      <div className="text-center py-6">
-        <p className="text-sm text-gray-500 dark:text-gray-400">{BRAND.footerWords}</p>
-        <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{BRAND.name} · {BRAND.tagline}</p>
+      <div className="about-footer">
+        <p className="line">{BRAND.footerWords}</p>
+        <small>{BRAND.name} · {BRAND.tagline}</small>
       </div>
 
-      <button
-        onClick={() => onNavigate('home')}
-        className="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium transition-colors"
-      >
+      <button type="button" className="about-back" onClick={() => onNavigate('home')}>
         返回首页开始学习
       </button>
     </div>

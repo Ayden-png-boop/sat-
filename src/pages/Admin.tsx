@@ -8,9 +8,12 @@ import {
   type AdminUserRow,
   type TrendPoint,
 } from '../adminApi';
+import { Icon } from '../icons';
+import AISettingsPanel from '../components/AISettingsPanel';
 
 interface Props {
   onNavigate: (page: Page) => void;
+  onExit: () => void;
 }
 
 /* ── 格式化工具 ──────────────────────────────────────── */
@@ -27,87 +30,6 @@ function fmtDay(v: string): string {
 
 function fmtNumber(v: number): string {
   return v >= 10000 ? `${(v / 10000).toFixed(1)}万` : String(v);
-}
-
-/* ── 管理员登录 ─────────────────────────────────────── */
-
-function AdminLogin({ onSuccess, onBack }: { onSuccess: () => void; onBack: () => void }) {
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
-    setLoading(true);
-    setError('');
-    try {
-      await api.adminLogin(username.trim(), password);
-      onSuccess();
-    } catch (err) {
-      setError((err as Error).message || '登录失败');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="max-w-sm mx-auto animate-fade-in">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
-        <div className="text-center mb-5">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-2xl flex items-center justify-center mx-auto">
-            👑
-          </div>
-          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-100 mt-3">管理员控制台</h2>
-          <p className="text-xs text-gray-400 mt-1">仅限管理员账号访问，查看用户与学习数据</p>
-        </div>
-
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <label className="text-xs text-gray-500 dark:text-gray-400">管理员账号</label>
-            <input
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-              autoComplete="username"
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-100 text-sm focus:outline-none focus:border-primary-400"
-              placeholder="admin"
-            />
-          </div>
-          <div>
-            <label className="text-xs text-gray-500 dark:text-gray-400">密码</label>
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              autoComplete="current-password"
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-100 text-sm focus:outline-none focus:border-primary-400"
-              placeholder="请输入管理员密码"
-            />
-          </div>
-
-          {error && <div className="text-xs text-red-500 bg-red-50 dark:bg-red-900/20 rounded-lg px-3 py-2">{error}</div>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-medium disabled:opacity-60"
-          >
-            {loading ? '登录中…' : '进入控制台'}
-          </button>
-          <button type="button" onClick={onBack} className="w-full py-2.5 text-sm text-gray-400">
-            返回我的主页
-          </button>
-        </form>
-      </div>
-
-      <p className="text-[11px] text-gray-400 text-center mt-3 leading-relaxed">
-        默认管理员：admin / admin111
-        <br />
-        密码可通过后端环境变量 ADMIN_PASSWORD 修改后重建账号
-      </p>
-    </div>
-  );
 }
 
 /* ── 图表与卡片 ─────────────────────────────────────── */
@@ -152,7 +74,7 @@ function StatCard({ icon, label, value, sub }: { icon: string; label: string; va
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl p-3.5 shadow-sm">
       <div className="text-[11px] text-gray-400 flex items-center gap-1">
-        <span>{icon}</span>
+        <Icon name={icon} />
         {label}
       </div>
       <div className="text-xl font-bold text-gray-700 dark:text-gray-100 mt-1">{value}</div>
@@ -341,7 +263,7 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg font-bold text-gray-700 dark:text-gray-100 flex items-center gap-2">
-            <span>👑</span> 管理员控制台
+            <Icon name="crown" /> 管理员控制台
           </h2>
           <p className="text-[11px] text-gray-400 mt-0.5">数据实时来自后端数据库</p>
         </div>
@@ -369,30 +291,33 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
         <div className="text-xs text-red-500 bg-red-50 dark:bg-red-900/20 rounded-lg px-3 py-2.5">{error}</div>
       )}
 
+      {/* AI 接口设置 */}
+      <AISettingsPanel />
+
       {/* 总览卡片 */}
       {overview && (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             <StatCard
-              icon="👥"
+              icon="users"
               label="总用户数"
               value={fmtNumber(overview.users.total)}
               sub={`其中管理员 ${overview.users.admins} 人`}
             />
             <StatCard
-              icon="🆕"
+              icon="sparkles"
               label="今日新增"
               value={fmtNumber(overview.users.newToday)}
               sub={`近 7 天新增 ${overview.users.new7d} 人`}
             />
             <StatCard
-              icon="🔑"
+              icon="key"
               label="今日登录"
               value={fmtNumber(overview.users.loginToday)}
               sub={`近 7 天登录 ${overview.users.login7d} 人次`}
             />
             <StatCard
-              icon="🔥"
+              icon="flame"
               label="今日活跃"
               value={fmtNumber(overview.users.activeToday)}
               sub={`近 7 天活跃 ${overview.users.active7d} 人`}
@@ -401,25 +326,25 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             <StatCard
-              icon="📖"
+              icon="book"
               label="累计学词"
               value={fmtNumber(overview.study.wordsLearned)}
               sub={`去重已学 ${overview.study.learnedWordRows} 词`}
             />
             <StatCard
-              icon="✍️"
+              icon="pen"
               label="累计刷题"
               value={fmtNumber(overview.study.quizTotal)}
               sub={`正确率 ${overview.study.accuracy}%`}
             />
             <StatCard
-              icon="🪙"
+              icon="coins"
               label="金币发放"
               value={fmtNumber(overview.study.coinsEarned)}
               sub={`当前余额 ${overview.study.coinsBalance}`}
             />
             <StatCard
-              icon="📝"
+              icon="clipboard"
               label="错题记录"
               value={fmtNumber(overview.study.wrongWordRows)}
               sub={`宠物 ${overview.study.pets} 只`}
@@ -451,7 +376,7 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
             <BarChart
               items={trend.map(t => ({ label: t.date, value: t.wordsLearned }))}
               color="bg-primary-400"
-              unit=" 词"
+              unit="词"
             />
           </div>
           <div>
@@ -554,7 +479,7 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
                       <div>
                         <div className="text-gray-700 dark:text-gray-200 font-medium flex items-center gap-1">
                           {u.username || u.nickname}
-                          {u.role === 'admin' && <span className="text-[9px] text-amber-500">👑</span>}
+                          {u.role === 'admin' && <Icon name="crown" className="text-[9px] text-amber-500" />}
                           {u.fromWechat && <span className="text-[9px] text-green-500">微信</span>}
                         </div>
                         <div className="text-[10px] text-gray-400">{fmtDateTime(u.createdAt).slice(0, 10)} 注册</div>
@@ -612,16 +537,17 @@ function Dashboard({ onLogout, onBack }: { onLogout: () => void; onBack: () => v
 
 /* ── 入口组件 ───────────────────────────────────────── */
 
-export default function Admin({ onNavigate }: Props) {
+export default function Admin({ onNavigate, onExit }: Props) {
   const [authed, setAuthed] = useState(() => api.hasAdminToken());
 
   const handleLogout = useCallback(() => {
     api.setAdminToken('');
     setAuthed(false);
-  }, []);
+    onExit();
+  }, [onExit]);
 
-  const back = useCallback(() => onNavigate('profile'), [onNavigate]);
+  const back = useCallback(() => onNavigate('home'), [onNavigate]);
 
-  if (!authed) return <AdminLogin onSuccess={() => setAuthed(true)} onBack={back} />;
+  if (!authed) return null;
   return <Dashboard onLogout={handleLogout} onBack={back} />;
 }

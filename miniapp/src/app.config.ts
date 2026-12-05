@@ -11,6 +11,7 @@ export default defineAppConfig({
     'pages/pet/index',
     'pages/typing/index',
     'pages/listen/index',
+    'pages/voice/index',
     'pages/exam/index',
     'pages/admin/index',
   ],

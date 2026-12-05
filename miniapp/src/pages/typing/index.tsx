@@ -6,6 +6,7 @@ import { addCoins, loadBankIds, useStore } from '../../store';
 import { buildChoices, fetchWordPool, shuffle } from '../../wordPool';
 import type { Word } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 /**
  * 打字背单词（小程序版）。手机没有物理键盘，改为「看释义快速选词」：
@@ -216,28 +217,28 @@ export default function TypingPage() {
     return (
       <View className='page'>
         <View className='game-hero'>
-          <Text className='game-hero__icon'>🎮</Text>
+          <Icon name="gamepad" size={72} className="game-hero__icon" />
           <Text className='game-hero__title'>打字背单词</Text>
           <Text className='game-hero__desc'>看中文释义，抢选正确的英文单词</Text>
         </View>
 
         <View className='card mt'>
           <Text className='section-title'>玩法规则</Text>
-          <Text className='rule'>⏱️ 开局 45 秒倒计时，过关后剩余时间<b>延续</b>到下一关</Text>
-          <Text className='rule'>✅ 选对一个 +100 分、+3 秒</Text>
-          <Text className='rule'>❌ 选错不加时间，冷却 1 秒后自动换下一个词</Text>
-          <Text className='rule'>🏆 Level {level} 需要 {target} 分过关，等级越高单词越难</Text>
-          <Text className='rule'>📖 单词来自你学过的词 + {info.name}难度题库</Text>
+          <View className='rule icon-row'><Icon name="clock" size={30} /><Text>开局 45 秒倒计时，过关后剩余时间<b>延续</b>到下一关</Text></View>
+          <View className="rule icon-row"><Icon name="check" size={30} /><Text className='rule'>选对一个 +100 分、+3 秒</Text></View>
+          <View className="rule icon-row"><Icon name="x" size={30} /><Text className='rule'>选错不加时间，冷却 1 秒后自动换下一个词</Text></View>
+          <View className="rule icon-row"><Icon name="trophy" size={30} /><Text className='rule'>Level {level} 需要 {target} 分过关，等级越高单词越难</Text></View>
+          <View className="rule icon-row"><Icon name="book" size={30} /><Text className='rule'>单词来自你学过的词 + {info.name}难度题库</Text></View>
         </View>
 
         {!!error && (
           <View className='card'>
-            <Text className='muted'>⚠️ {error}</Text>
+            <View className="muted icon-row"><Icon name="warning" size={30} /><Text className='muted'>{error}</Text></View>
           </View>
         )}
 
         <View className='btn btn-amber' style={{ marginTop: '32rpx' }} onClick={startGame}>
-          {loading ? '正在准备词库…' : `🚀 开始 Level ${level}`}
+          {loading ? '正在准备词库…' : `开始 Level ${level}`}
         </View>
         {level > 1 && (
           <Text
@@ -257,15 +258,14 @@ export default function TypingPage() {
     return (
       <View className='page'>
         <View className='card result-card'>
-          <Text className='result-card__icon'>🎉</Text>
+          <Icon name="party" size={72} className="result-card__icon" />
           <Text className='result-card__title'>恭喜过关！</Text>
           <Text className='muted'>Level {level} 完成 · 得分 {score} / {target}</Text>
           <Text className='muted' style={{ display: 'block', marginTop: '10rpx' }}>
             答对 {result.correct} · 答错 {result.wrong} · 结算 +{result.coins} 金币
           </Text>
-          <Text className='muted' style={{ display: 'block', marginTop: '10rpx' }}>
-            ⏱️ 剩余 {timeLeft} 秒会延续到下一关 · 下一关单词更难
-          </Text>
+          <View className="muted icon-row" style={{ display: 'block', marginTop: '10rpx' }}><Icon name="clock" size={30} /><Text className='muted' style={{ display: 'block', marginTop: '10rpx' }}>剩余 {timeLeft} 秒会延续到下一关 · 下一关单词更难
+          </Text></View>
           <View className='btn btn-amber' style={{ marginTop: '32rpx' }} onClick={nextLevel}>
             Level {level + 1} → 出发！
           </View>
@@ -282,7 +282,7 @@ export default function TypingPage() {
     return (
       <View className='page'>
         <View className='card result-card'>
-          <Text className='result-card__icon'>⏰</Text>
+          <Icon name="alarm" size={72} className="result-card__icon" />
           <Text className='result-card__title result-card__title--warn'>时间到！</Text>
           <Text className='muted'>
             得分 {score} / {target}，还差 {Math.max(0, target - score)} 分
@@ -291,7 +291,7 @@ export default function TypingPage() {
             本轮答对 {correctRef.current} 个 · 答错 {wrongRef.current} 个
           </Text>
           <View className='btn btn-primary' style={{ marginTop: '32rpx' }} onClick={startGame}>
-            🔄 再来一次
+            再来一次
           </View>
           <View className='btn btn-plain' style={{ marginTop: '20rpx' }} onClick={() => Taro.navigateBack()}>
             返回
@@ -330,7 +330,7 @@ export default function TypingPage() {
         <Text className='question-card__meaning'>{question?.word.meaning || '——'}</Text>
         {question && (
           <View className='question-card__speak' onClick={() => speak(question.word.word)}>
-            <Text>🔊 听一下发音</Text>
+            <View className="icon-row"><Icon name="volume" size={30} /><Text>听一下发音</Text></View>
           </View>
         )}
       </View>
@@ -349,8 +349,8 @@ export default function TypingPage() {
             <View key={option.text} className={cls} onClick={() => choose(i)}>
               <Text className='option__label'>{OPTION_LABELS[i]}</Text>
               <Text className='option__text'>{option.text}</Text>
-              {picked !== null && isRight && <Text className='option__mark'>✓</Text>}
-              {picked !== null && isPicked && !isRight && <Text className='option__mark'>✗</Text>}
+              {picked !== null && isRight && <Icon name="check" size={30} className="option__mark" />}
+              {picked !== null && isPicked && !isRight && <Icon name="x" size={30} className="option__mark" />}
             </View>
           );
         })}
@@ -358,7 +358,7 @@ export default function TypingPage() {
 
       {cooldown && (
         <View className='feedback feedback--wrong'>
-          <Text className='feedback__title'>❌ 选错了，不加时间</Text>
+          <View className="feedback__title icon-row"><Icon name="x" size={30} /><Text className='feedback__title'>选错了，不加时间</Text></View>
           <Text className='feedback__explain'>正确答案：{question?.word.word} · 1 秒后换下一个词</Text>
         </View>
       )}

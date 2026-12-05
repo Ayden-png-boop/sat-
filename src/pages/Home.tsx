@@ -2,6 +2,9 @@ import { useState, useMemo, useEffect } from 'react';
 import { User, Page } from '../types';
 import { satWords, BANK_WORD_IDS } from '../data';
 import { getToday } from '../utils';
+import { getDueWordIds, computeStreak, daysToExam, addDays } from '../srs';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
@@ -18,7 +21,7 @@ const BANK_NAMES: Record<string, string> = {
 };
 
 const BANK_ICONS: Record<string, string> = {
-  basic: '🌱', core: '⭐', polysemy: '🔍', academic: '🎓', challenge: '🔥',
+  basic: 'sprout', core: 'star', polysemy: 'search', academic: 'graduation', challenge: 'flame',
 };
 
 // Analyze user performance and generate AI recommendations
@@ -36,7 +39,7 @@ function analyzeUser(user: User) {
     bankAnalysis.push({
       id: bankId,
       name: BANK_NAMES[bankId] || bankId,
-      icon: BANK_ICONS[bankId] || '📖',
+      icon: BANK_ICONS[bankId] || '',
       total: ids.length,
       wrong: wrongInBank,
       learned: learnedInBank,
@@ -151,6 +154,13 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
   const [goalInput, setGoalInput] = useState(String(dailyGoal));
   const [timeGoalInput, setTimeGoalInput] = useState(String(user.dailyTimeGoal || 0));
   const [showAI, setShowAI] = useState(true);
+  const [showMore, setShowMore] = useState(false);
+  const dueCount = getDueWordIds(user, satWords.map(w => w.id)).length;
+  const tomorrow = addDays(today, 1);
+  const riskyCount = Object.values(user.wordMemory || {}).filter(m => m && m.due <= tomorrow).length;
+  const streak = computeStreak(user);
+  const examDays = daysToExam(user);
+  const streakRewardDue = [7, 30, 100].filter(n => streak >= n && !(user.streakRewards || []).includes(n));
 
   // Daily Review state
   const [showReview, setShowReview] = useState(false);
@@ -220,6 +230,13 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
     }
   };
 
+  const claimStreakRewards = () => {
+    if (streakRewardDue.length === 0) return;
+    const best = Math.max(...streakRewardDue);
+    const bonus = best === 7 ? 30 : best === 30 ? 100 : 300;
+    updateUser({ ...user, coins: user.coins + bonus, streakRewards: [...(user.streakRewards || []), ...streakRewardDue] });
+  };
+
   return (
     <div className="space-y-4 animate-fade-in">
       {/* Hero Welcome */}
@@ -244,14 +261,14 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
               <button onClick={() => { setGoalInput(String(dailyGoal)); setShowGoalModal(true); }}
                 className="font-semibold flex items-center gap-1 hover:underline">
                 {todayWords}/{dailyGoal} 词
-                <span className="text-[10px] opacity-70">⚙️</span>
+                <Icon name="settings" className="text-[10px] opacity-70" />
               </button>
             </div>
             <div className="w-full bg-white/20 rounded-full h-2.5">
               <div className="bg-white rounded-full h-2.5 transition-all duration-700 ease-out"
                 style={{ width: `${progress}%` }} />
             </div>
-            {progress >= 100 && <p className="text-xs text-yellow-200 mt-1.5">🎉 今日目标已完成！</p>}
+            {progress >= 100 && <p className="text-xs text-yellow-200 mt-1.5"><Icon name="party" /> 今日目标已完成！</p>}
             {timeGoal > 0 && (
               <div className="mt-2">
                 <div className="flex justify-between text-sm mb-1">
@@ -259,7 +276,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
                   <button onClick={() => { setTimeGoalInput(String(timeGoal)); setShowGoalModal(true); }}
                     className="font-semibold flex items-center gap-1 hover:underline">
                     {todayStudyMin}/{timeGoal} 分钟
-                    <span className="text-[10px] opacity-70">⚙️</span>
+                    <Icon name="settings" className="text-[10px] opacity-70" />
                   </button>
                 </div>
                 <div className="w-full bg-white/20 rounded-full h-2">
@@ -276,12 +293,97 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
         </div>
       </div>
 
+      {/* 聪明复习 / 倒计时 / 连续天数 */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onClick={() => onNavigate('smart-review')} className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl p-4 text-left hover:brightness-110 transition-all">
+          <div className="flex items-center justify-between"><span className="text-2xl font-bold">{dueCount}</span><Icon name="brain" className="text-2xl" /></div>
+          <p className="text-xs text-indigo-100 mt-1">今日到期复习</p>
+          <p className="text-[10px] text-indigo-200 mt-2">在快忘的时候再见 →</p>
+        </button>
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700">
+          <div className="flex items-center justify-between"><span className="text-2xl font-bold text-orange-500">{streak}</span><Icon name="flame" className="text-2xl" /></div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">连续学习天数</p>
+          {streakRewardDue.length > 0 ? (
+            <button onClick={claimStreakRewards} className="mt-2 text-[11px] text-green-600 dark:text-green-400 font-medium"><Icon name="gift" /> 领取连续奖励</button>
+          ) : (
+            <p className="text-[10px] text-gray-400 mt-2">断一天不惩罚，继续就好</p>
+          )}
+        </div>
+        <button onClick={() => { sessionStorage.setItem('sat_focus_goal', '1'); onNavigate('profile'); }}
+          className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-primary-300 dark:hover:border-primary-600 transition-colors">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-gray-700 dark:text-gray-200">{examDays === null ? '—' : examDays >= 0 ? examDays : '已过'}</span>
+            <Icon name="target" className="text-2xl" />
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{examDays === null ? '未设考试日期' : '距离考试还有几天'}</p>
+          <span className="mt-2 inline-block text-[11px] text-primary-500 font-medium">
+            {user.targetScore ? `目标 ${user.targetScore} 分 · 修改` : '设置目标 →'}
+          </span>
+        </button>
+      </div>
+
+      {/* 遗忘预警 */}
+      <button onClick={() => onNavigate('memory-timeline')}
+        className="w-full bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 rounded-2xl p-3.5 flex items-center gap-3 text-left hover:border-amber-300 transition-colors">
+        <span className="text-amber-500 text-xl"><Icon name="alarm" /></span>
+        <span className="flex-1">
+          <span className="block text-sm font-medium text-gray-700 dark:text-gray-200">明天最容易忘的 {riskyCount} 个词</span>
+          <span className="block text-[11px] text-gray-400 mt-0.5">摊开看看算法为什么安排这些复习</span>
+        </span>
+        <span className="text-xs text-amber-600 dark:text-amber-400">查看时间轴 →</span>
+      </button>
+
+      {/* 待验证提醒 */}
+      {(user.proofQueue?.length || 0) > 0 && (
+        <button onClick={() => onNavigate('proof')} className="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl p-3.5 flex items-center gap-3 text-left">
+          <Icon name="clipboard" className="text-xl" />
+          <span className="flex-1">
+            <span className="block text-sm font-medium">还有 {user.proofQueue!.length} 个词没验证</span>
+            <span className="block text-[11px] text-amber-100 mt-0.5">答对验证题，才算真会、才拿金币</span>
+          </span>
+          <span className="text-xs">去做题 →</span>
+        </button>
+      )}
+
+      {/* 更多功能：默认收起，避免首屏入口过载；手机端改为换行网格，无需横滑 */}
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <button onClick={() => setShowMore(!showMore)} className="w-full px-4 py-3 flex items-center justify-between text-left">
+          <span className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+            <Icon name="library" /> 更多功能
+            <span className="text-[11px] font-normal text-gray-400">听写 · 故事 · 陪练 · 报告 等</span>
+          </span>
+          <span className="text-xs text-gray-400">{showMore ? '收起 ▲' : '展开 ▼'}</span>
+        </button>
+        {showMore && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 px-4 pb-4 animate-fade-in">
+            {[
+              { key: 'synonym' as Page, icon: 'search', label: '近义词辨析' },
+              { key: 'dictation' as Page, icon: 'pen', label: '听写拼写' },
+              { key: 'story' as Page, icon: 'book', label: '语境故事' },
+              { key: 'ai-chat' as Page, icon: 'message', label: '对话陪练' },
+              { key: 'report' as Page, icon: 'chart', label: '学习报告' },
+              { key: 'custom-bank' as Page, icon: 'notebook', label: '我的词本' },
+              { key: 'daily-pass' as Page, icon: 'rocket', label: '每日通关' },
+              { key: 'word-hunt' as Page, icon: 'camera', label: '单词寻宝' },
+              { key: 'kid-teacher' as Page, icon: 'pen', label: '我来出题' },
+              { key: 'memory-timeline' as Page, icon: 'clock', label: '记忆时间轴' },
+              { key: 'leaderboard' as Page, icon: 'trophy', label: '学习排行榜' },
+            ].map(item => (
+              <button key={item.key} onClick={() => onNavigate(item.key)}
+                className="flex items-center gap-2 bg-gray-50 dark:bg-gray-700/50 rounded-xl px-3 py-2.5 text-xs text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors text-left">
+                <Icon name={item.icon} className="text-primary-500 shrink-0" /> <span className="truncate">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Daily Review */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-4 py-3 flex items-center justify-between cursor-pointer"
           onClick={() => { if (todayLearnedCount >= 3) setShowReview(!showReview); }}>
           <div className="flex items-center gap-2">
-            <span className="text-lg">📝</span>
+            <Icon name="clipboard" className="text-lg" />
             <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">每日回顾</span>
             <span className="text-xs text-gray-400">今日已学 {todayLearnedCount} 词</span>
           </div>
@@ -297,7 +399,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
             ) : reviewIndex >= reviewQuestions.length ? (
               /* Results */
               <div className="text-center py-4 space-y-3">
-                <div className="text-4xl">{reviewScore >= reviewQuestions.length * 0.8 ? '🎉' : reviewScore >= reviewQuestions.length * 0.5 ? '😊' : '💪'}</div>
+                <div className="text-4xl">{reviewScore >= reviewQuestions.length * 0.8 ? <Icon name='party' /> : reviewScore >= reviewQuestions.length * 0.5 ? <Icon name='smile' /> : <Icon name='dumbbell' />}</div>
                 <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
                   测试完成！掌握 {reviewScore}/{reviewQuestions.length} 个词
                 </p>
@@ -307,7 +409,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
                 {reviewWrongIds.length > 0 && (
                   <div className="text-left bg-red-50 dark:bg-red-900/20 rounded-xl p-3">
                     <p className="text-xs font-medium text-red-500 mb-1.5">
-                      ⚠️ 未掌握 {reviewWrongIds.length} 个词（已加入错题本）：
+                      <Icon name="warning" /> 未掌握 {reviewWrongIds.length} 个词（已加入错题本）：
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {reviewWrongIds.map(id => {
@@ -327,7 +429,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-400">{reviewIndex + 1} / {reviewQuestions.length}</span>
-                  <span className="text-xs text-green-500 font-medium">✓ {reviewScore}</span>
+                  <span className="text-xs text-green-500 font-medium"><Icon name="check" /> {reviewScore}</span>
                 </div>
                 <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{reviewQuestions[reviewIndex].word}</p>
                 <div className="space-y-2">
@@ -411,10 +513,10 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden">
           <div className="bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2 text-white">
-              <span className="text-lg">🤖</span>
+              <Icon name="bot" className="text-lg" />
               <span className="text-sm font-semibold">AI 学习助手</span>
             </div>
-            <button onClick={() => setShowAI(false)} className="text-white/60 hover:text-white text-xs">收起 ✕</button>
+            <button onClick={() => setShowAI(false)} className="text-white/60 hover:text-white text-xs">收起 <Icon name="x" /></button>
           </div>
 
           <div className="p-4 space-y-3">
@@ -425,7 +527,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
                   {analysis.strongest ? analysis.strongest.icon : '—'}
                 </div>
                 <div className="text-[10px] text-green-500 mt-0.5">
-                  {analysis.strongest ? `擅长 ${analysis.strongest.name}` : '暂无数据'}
+                  {analysis.strongest ? `擅长 ${analysis.strongest.name}` : '背 3 个词后显示'}
                 </div>
               </div>
               <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-2">
@@ -448,7 +550,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
             <div className="space-y-1.5">
               {analysis.tips.slice(0, 3).map((tip, i) => (
                 <div key={i} className="flex gap-2 text-xs text-gray-600 dark:text-gray-300">
-                  <span className="shrink-0">💡</span>
+                  <Icon name="lightbulb" className="shrink-0" />
                   <span>{tip}</span>
                 </div>
               ))}
@@ -486,9 +588,24 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
       {!showAI && (
         <button onClick={() => setShowAI(true)}
           className="w-full bg-white dark:bg-gray-800 rounded-xl p-3 shadow-sm flex items-center gap-2 text-sm text-gray-500">
-          <span>🤖</span> AI 学习助手（点击展开）
+          <Icon name="bot" /> AI 学习助手（点击展开）
         </button>
       )}
+
+      {/* Voice learn */}
+      <button onClick={() => onNavigate('voice-learn')}
+        className="w-full relative overflow-hidden bg-gradient-to-r from-sky-500 to-indigo-500 rounded-2xl p-4 text-left text-white hover:shadow-lg transition-all active:scale-[0.98]">
+        <div className="flex items-center justify-between relative z-10">
+          <div>
+            <div className="flex items-center gap-2">
+              <Icon name="mic-vocal" className="text-lg" />
+              <h3 className="font-semibold text-sm">语音背词</h3>
+            </div>
+            <p className="text-xs text-sky-100 mt-1">听音想意思 · 看中文把单词读出来</p>
+          </div>
+          <div className="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-medium">开始 →</div>
+        </div>
+      </button>
 
       {/* Listen Review Banner */}
       <button onClick={() => onNavigate('listen-review')}
@@ -497,7 +614,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
         <div className="flex items-center justify-between relative z-10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-lg">🔊</span>
+              <Icon name="volume" className="text-lg" />
               <h3 className="font-semibold text-sm">听复习单词</h3>
             </div>
             <p className="text-xs text-amber-100 mt-1">反复朗读错题单词 · 磨耳朵记忆</p>
@@ -511,28 +628,28 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
         <button onClick={() => onNavigate('learn')}
           className="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.97] text-left">
           <div className="absolute top-0 right-0 w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-bl-3xl" />
-          <span className="text-2xl relative z-10">📖</span>
+          <Icon name="book" className="text-2xl relative z-10" />
           <h3 className="font-semibold text-gray-700 dark:text-gray-200 mt-2 text-sm">背单词</h3>
           <p className="text-[10px] text-gray-400 mt-0.5">继续学习 SAT 词汇</p>
         </button>
         <button onClick={() => onNavigate('quiz')}
           className="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.97] text-left">
           <div className="absolute top-0 right-0 w-16 h-16 bg-green-50 dark:bg-green-900/20 rounded-bl-3xl" />
-          <span className="text-2xl relative z-10">✍️</span>
+          <Icon name="pen" className="text-2xl relative z-10" />
           <h3 className="font-semibold text-gray-700 dark:text-gray-200 mt-2 text-sm">刷题</h3>
           <p className="text-[10px] text-gray-400 mt-0.5">4种题型综合练习</p>
         </button>
         <button onClick={() => onNavigate('wrong')}
           className="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.97] text-left">
           <div className="absolute top-0 right-0 w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-bl-3xl" />
-          <span className="text-2xl relative z-10">📝</span>
+          <Icon name="clipboard" className="text-2xl relative z-10" />
           <h3 className="font-semibold text-gray-700 dark:text-gray-200 mt-2 text-sm">错题本</h3>
           <p className="text-[10px] text-gray-400 mt-0.5">{user.wrongWords.length > 0 ? `${user.wrongWords.length} 个待复习` : '暂无错题'}</p>
         </button>
         <button onClick={() => onNavigate('pet')}
           className="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.97] text-left">
           <div className="absolute top-0 right-0 w-16 h-16 bg-amber-50 dark:bg-amber-900/20 rounded-bl-3xl" />
-          <span className="text-2xl relative z-10">🐾</span>
+          <Icon name="paw" className="text-2xl relative z-10" />
           <h3 className="font-semibold text-gray-700 dark:text-gray-200 mt-2 text-sm">我的宠物</h3>
           <p className="text-[10px] text-gray-400 mt-0.5">喂养你的小伙伴</p>
         </button>
@@ -545,7 +662,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
         <div className="flex items-center justify-between relative z-10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-lg">🎯</span>
+              <Icon name="target" className="text-lg" />
               <h3 className="font-semibold text-sm">限时挑战</h3>
             </div>
             <p className="text-xs text-emerald-100 mt-1">20道题 · 全对获得40英语币</p>
@@ -580,7 +697,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
 
             {/* Word Goal */}
             <div className="mb-4">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">📖 单词目标</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium"><Icon name="book" /> 单词目标</p>
               <div className="flex gap-2 mb-2">
                 {[10, 15, 20, 30, 40].map(n => (
                   <button key={n} onClick={() => setGoalInput(String(n))}
@@ -604,7 +721,7 @@ export default function Home({ user, updateUser, onNavigate }: Props) {
 
             {/* Time Goal */}
             <div className="mb-4">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">⏱️ 时间目标</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium"><Icon name="clock" /> 时间目标</p>
               <div className="flex gap-2 mb-2">
                 {[15, 30, 45, 60, 90].map(n => (
                   <button key={n} onClick={() => setTimeGoalInput(String(n))}

@@ -3,6 +3,10 @@ import { User, Page, QuizQuestion } from '../types';
 import { satWords } from '../data';
 import { PAST_PAPERS, PAST_PAPER_TYPE_LABELS, PastPaperQuestion } from '../pastPapers';
 import { addCoins, getToday } from '../utils';
+import { explainQuestion } from '../ai';
+import TeachBackCard from '../components/TeachBackCard';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
@@ -106,6 +110,8 @@ function buildPastPaperQuestions(papers: PastPaperQuestion[], count: number = 10
   }));
 }
 
+const QUIZ_YEARS = Array.from(new Set(PAST_PAPERS.map(p => p.year))).sort((a, b) => b - a);
+
 const TYPE_LABELS: Record<string, { label: string; color: string }> = {
   'word-to-meaning': { label: '选词义', color: 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400' },
   'meaning-to-word': { label: '选单词', color: 'bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-400' },
@@ -115,16 +121,31 @@ const TYPE_LABELS: Record<string, { label: string; color: string }> = {
 };
 
 export default function Quiz({ user, updateUser, onFinish }: Props) {
-  const [stage, setStage] = useState<'select' | 'quiz'>('select');
+  // 直达综合练习：默认进入答题而非先停在模式选择页；历年真题在答题页顶部切换
+  const [stage, setStage] = useState<'select' | 'quiz'>('quiz');
   const [mode, setMode] = useState<'mixed' | 'past'>('mixed');
   const [startYear, setStartYear] = useState<number | 'all'>('all');
+  const [showAllYears, setShowAllYears] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [aiExplain, setAiExplain] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [answered, setAnswered] = useState(false);
   const [wrongIds, setWrongIds] = useState<number[]>([]);
+
+  // 阅读偏好：字号档位 0/1/2 与护眼米色底，持久化到本机
+  const [readSize, setReadSize] = useState<0 | 1 | 2>(() => {
+    const v = Number(localStorage.getItem('sat_read_size'));
+    return v === 0 || v === 1 || v === 2 ? v : 1;
+  });
+  const [readSepia, setReadSepia] = useState(() => localStorage.getItem('sat_read_sepia') === '1');
+  const changeReadSize = (v: 0 | 1 | 2) => { setReadSize(v); localStorage.setItem('sat_read_size', String(v)); };
+  const toggleSepia = () => { setReadSepia(v => { localStorage.setItem('sat_read_sepia', v ? '0' : '1'); return !v; }); };
+  const passageSizeClass = ['text-sm md:text-base', 'text-base md:text-lg', 'text-lg md:text-xl'][readSize];
+  const passageLeadClass = ['leading-relaxed', 'leading-7', 'leading-8'][readSize];
 
   // Pronunciation state
   const [isRecording, setIsRecording] = useState(false);
@@ -153,7 +174,9 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
     const fillBlank = generateFillBlankQuestions(user.learnedWords, 5);
     const pronunciation = generatePronunciationQuestions(user.learnedWords, 5);
     setQuestions([...forward, ...reverse, ...fillBlank, ...pronunciation]);
-  }, [stage]);
+    // mode / 年份变化时也要重新出题（答题页内切换模式）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, mode, startYear]);
 
   // 一轮练习结束后的结算：必须放在 effect 中，不能在渲染期间更新父组件状态
   const isFinished = questions.length > 0 && currentQ >= questions.length;
@@ -177,15 +200,56 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFinished]);
 
+  // ===== 键盘快捷键：A/B/C/D 或 1-4 选项、Enter/空格下一题 =====
+  // 用 ref 存最新 handler，避免每次状态变化都重新绑定全局监听
+  const keyHandlerRef = useRef<(k: string) => void>(() => {});
+  keyHandlerRef.current = (k: string) => {
+    if (stage !== 'quiz' || isFinished || answered || showResult || questions.length === 0) return;
+    const q = questions[currentQ];
+    if (!q || q.type === 'pronunciation') return; // 发音题靠麦克风，不响应选项键
+    const key = k.toUpperCase();
+    let idx = -1;
+    if (/^[A-D]$/.test(key)) idx = key.charCodeAt(0) - 65;
+    else if (/^[1-4]$/.test(key)) idx = Number(key) - 1;
+    if (idx < 0 || idx >= q.options.length) return;
+    if (q.type === 'fill-blank') handleFillBlankSelect(idx);
+    else handleSelect(q.options[idx]);
+  };
+  const advanceRef = useRef<() => boolean>(() => false);
+  advanceRef.current = () => {
+    if (stage !== 'quiz' || isFinished || !showResult) return false;
+    handleNext();
+    return true;
+  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // 输入框内不拦截
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      const k = e.key;
+      if (k === 'Enter' || k === ' ') {
+        // 只有确实推进了下一题才拦截，避免干扰按钮的空格默认行为
+        if (advanceRef.current()) e.preventDefault();
+        return;
+      }
+      if (/^[a-dA-D1-4]$/.test(k)) {
+        e.preventDefault();
+        keyHandlerRef.current(k);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // 模式选择：综合练习 / 历年真题（可筛年份）
   if (stage === 'select') {
     const years = Array.from(new Set(PAST_PAPERS.map(p => p.year))).sort((a, b) => b - a);
     const yearPool = startYear === 'all' ? PAST_PAPERS : PAST_PAPERS.filter(p => p.year === startYear);
     return (
       <div className="space-y-4 animate-fade-in">
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-5 text-white">
-          <h2 className="text-xl font-bold flex items-center gap-2"><span>✍️</span> 选择刷题模式</h2>
-          <p className="text-sm text-indigo-100 mt-1">综合练习巩固词汇，历年真题感受真实考法</p>
+        <div className="rounded-2xl p-5 text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
+          <h2 className="text-xl font-bold flex items-center gap-2"><Icon name="pen" className="text-primary-500" /> 选择刷题模式</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">综合练习巩固词汇，历年真题感受真实考法</p>
         </div>
 
         {/* 综合练习 */}
@@ -194,7 +258,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
           className="w-full text-left bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-5 shadow-sm hover:shadow-md active:scale-[0.98] transition-all"
         >
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-xl shrink-0">📝</div>
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-xl shrink-0"><Icon name="clipboard" /></div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 dark:text-gray-100">综合练习</h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">选词义 · 选单词 · 句子填空 · 发音评分，共 20 题</p>
@@ -205,7 +269,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
         {/* 历年真题 */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-5 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shrink-0">📄</div>
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shrink-0"><Icon name="file" /></div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-100">历年真题</h3>
@@ -218,6 +282,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
           </div>
 
           {/* 年份筛选 */}
+          {/* 年份筛选：默认给最近 5 年 + 当前选中，其余折叠，避免手机上长滑 */}
           <div className="flex flex-wrap gap-2 mt-3">
             <button
               onClick={() => setStartYear('all')}
@@ -225,7 +290,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
             >
               全部年份
             </button>
-            {years.map(y => (
+            {(showAllYears ? years : Array.from(new Set([...years.slice(0, 5), ...(typeof startYear === 'number' ? [startYear] : [])])).sort((a, b) => b - a)).map(y => (
               <button
                 key={y}
                 onClick={() => setStartYear(y)}
@@ -234,6 +299,11 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
                 {y}
               </button>
             ))}
+            {years.length > 5 && (
+              <button onClick={() => setShowAllYears(!showAllYears)} className="text-xs px-3 py-1 text-primary-500 font-medium">
+                {showAllYears ? '收起 ▲' : `更多年份 ▼`}
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between mt-3 text-[11px] text-gray-400 dark:text-gray-500">
@@ -250,8 +320,8 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
         </div>
 
         <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 text-xs text-gray-500 dark:text-gray-400 space-y-1">
-          <p>💡 真题模式下每题会展示来源场次（如 2023.04 亚太卷）与题型标记</p>
-          <p>📄 答错的真题会收录到错题本，方便回调复习</p>
+          <p><Icon name="lightbulb" /> 真题模式下每题会展示来源场次（如 2023.04 亚太卷）与题型标记</p>
+          <p><Icon name="file" /> 答错的真题会收录到错题本，方便回调复习</p>
         </div>
       </div>
     );
@@ -268,6 +338,9 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
 
   const question = questions[currentQ];
   const typeInfo = TYPE_LABELS[question.type] || TYPE_LABELS['word-to-meaning'];
+  const pastSource = question.type === 'past-paper'
+    ? PAST_PAPERS.find(p => p.wordId === question.wordId && p.explanation === question.pastPaper?.explanation)
+    : undefined;
 
   const handleSelect = (option: string) => {
     if (answered) return;
@@ -357,6 +430,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
     setAnswered(false);
     setPronScore(null);
     setTranscript('');
+    setAiExplain('');
   };
 
   const renderSentence = (sentence: string) => {
@@ -376,14 +450,58 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
 
   return (
     <div className="space-y-4 animate-fade-in">
+      {/* 模式切换：默认综合练习，历年真题作为 tab（含年份筛选），无需回退到模式选择页 */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-gray-200 dark:border-gray-700 pb-3">
+        <button
+          onClick={() => { if (mode !== 'mixed') setMode('mixed'); }}
+          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${mode === 'mixed' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+        >
+          综合练习
+        </button>
+        <button
+          onClick={() => { if (mode !== 'past') setMode('past'); }}
+          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${mode === 'past' ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+        >
+          历年真题
+        </button>
+        {mode === 'past' && (
+          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+            <button
+              onClick={() => setStartYear('all')}
+              className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${startYear === 'all' ? 'bg-amber-500 text-white border-amber-500' : 'border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
+            >全部</button>
+            {(showAllYears ? QUIZ_YEARS : QUIZ_YEARS.slice(0, 5)).map(y => (
+              <button
+                key={y}
+                onClick={() => setStartYear(y)}
+                className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${startYear === y ? 'bg-amber-500 text-white border-amber-500' : 'border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
+              >{y}</button>
+            ))}
+            {QUIZ_YEARS.length > 5 && (
+              <button onClick={() => setShowAllYears(!showAllYears)} className="text-[11px] px-2 text-amber-600 dark:text-amber-400 font-medium">
+                {showAllYears ? '收起 ▲' : '更多 ▼'}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Progress */}
       <div className="flex items-center justify-between">
         <span className="text-sm text-gray-500 dark:text-gray-400">第 {currentQ + 1} / {questions.length} 题</span>
-        <span className="text-sm text-green-500 font-medium">✓ {correctCount}</span>
+        <span className="text-sm text-green-500 font-medium"><Icon name="check" /> {correctCount}</span>
       </div>
       <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2">
         <div className="bg-primary-500 rounded-full h-2 transition-all" style={{ width: `${((currentQ + 1) / questions.length) * 100}%` }} />
       </div>
+
+      {/* 键盘快捷键提示（桌面端） */}
+      <p className="hidden md:flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+        <Icon name="keyboard" />
+        {question.type === 'pronunciation'
+          ? '点击麦克风朗读，按 Enter 进入下一题'
+          : '按 A/B/C/D 或 1-4 选择，Enter / 空格进入下一题'}
+      </p>
 
       {/* Question Type Badge */}
       {question.type !== 'past-paper' && (
@@ -425,16 +543,28 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
       {/* === PAST PAPER QUESTIONS (历年真题) === */}
       {question.type === 'past-paper' && question.pastPaper && (
         <>
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 space-y-3">
+          <div className={`rounded-2xl shadow-lg p-5 space-y-3 transition-colors ${
+            readSepia ? 'bg-[#f5ecd7] text-[#4a3f2f]' : 'bg-white dark:bg-gray-800'
+          }`}>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 font-medium">📄 历年真题</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 font-medium"><Icon name="file" /> 历年真题</span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300 font-medium">{question.pastPaper.source}</span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">{question.pastPaper.paperTypeLabel}</span>
+              {/* 阅读工具条：字号 A-/A+ 与护眼底色 */}
+              <div className="ml-auto flex items-center gap-1">
+                <button onClick={() => changeReadSize(Math.max(0, readSize - 1) as 0 | 1 | 2)} disabled={readSize === 0}
+                  className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-xs disabled:opacity-40" title="缩小字号">A-</button>
+                <button onClick={() => changeReadSize(Math.min(2, readSize + 1) as 0 | 1 | 2)} disabled={readSize === 2}
+                  className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-xs disabled:opacity-40" title="放大字号">A+</button>
+                <button onClick={toggleSepia}
+                  className={`px-2 py-0.5 rounded text-xs ${readSepia ? 'bg-amber-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
+                  title="护眼阅读底色">护眼</button>
+              </div>
             </div>
-            <p className="text-sm md:text-base leading-relaxed text-gray-700 dark:text-gray-200 text-left">
+            <p className={`${passageSizeClass} ${passageLeadClass} ${readSepia ? 'text-[#4a3f2f]' : 'text-gray-700 dark:text-gray-200'} text-left`}>
               {renderSentence(question.pastPaper.passage)}
             </p>
-            <p className="text-xs text-gray-400">选择最恰当的选项填入空格</p>
+            <p className={`text-xs ${readSepia ? 'text-[#8a7a63]' : 'text-gray-400'}`}>选择最恰当的选项填入空格</p>
           </div>
           <div className="space-y-3">
             {question.options.map((option, idx) => {
@@ -503,7 +633,7 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
                   ? 'bg-red-500 text-white animate-pulse shadow-lg shadow-red-300/50'
                   : 'bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-300/50'
               }`}>
-              🎤
+              <Icon name="mic" />
             </button>
           </div>
           <p className="text-sm text-gray-400">{isRecording ? '正在听... 点击停止' : '点击麦克风开始录音'}</p>
@@ -527,15 +657,51 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
                 {pronScore}分
               </div>
               <p className="text-sm text-gray-400 mt-2">
-                {pronScore >= 80 ? '发音很棒！🎉' : pronScore >= 50 ? '还不错，继续加油！💪' : '再多练习一下吧~ 📖'}
+                {pronScore >= 80 ? '发音很棒！' : pronScore >= 50 ? '还不错，继续加油！' : '再多练习一下吧~ '}
               </p>
               <p className="text-xs text-gray-400 mt-1">
-                {pronScore >= 80 ? '✅ 回答正确' : '❌ 回答错误'} · 正确答案: <span className="font-medium text-gray-600 dark:text-gray-300">{question.word}</span>
+                {pronScore >= 80 ? '回答正确' : '回答错误'} · 正确答案: <span className="font-medium text-gray-600 dark:text-gray-300">{question.word}</span>
               </p>
             </div>
           )}
         </div>
       )}
+
+      {/* 普通选择题结果条：对错 + 正确答案 + 一句话解析，打通复盘闭环 */}
+      {showResult && ['word-to-meaning', 'meaning-to-word', 'fill-blank'].includes(question.type) && (() => {
+        const word = satWords.find(w => w.id === question.wordId);
+        const isCorrect = question.type === 'fill-blank'
+          ? selected === String(question.correctIndex)
+          : selected === question.correctAnswer;
+        const correctText = question.type === 'fill-blank'
+          ? question.options[question.correctIndex ?? 0]
+          : question.correctAnswer;
+        return (
+          <div className={`rounded-2xl p-4 space-y-2 text-left animate-fade-in border ${
+            isCorrect
+              ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+              : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+          }`}>
+            <div className={`flex items-center gap-2 font-semibold ${isCorrect ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+              <Icon name={isCorrect ? 'check-circle' : 'x-circle'} />
+              {isCorrect ? '回答正确！' : '回答错误'}
+              {!isCorrect && <span className="text-[11px] font-normal text-gray-500 dark:text-gray-400">已加入错题本，稍后会自动复习</span>}
+            </div>
+            {!isCorrect && (
+              <p className="text-sm text-gray-700 dark:text-gray-200">
+                <span className="font-medium text-gray-500 dark:text-gray-400">正确答案：</span>
+                <span className="font-semibold">{correctText}</span>
+              </p>
+            )}
+            {word && (
+              <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                <p><span className="font-medium text-primary-500">{word.word}</span> {word.phonetic} · {word.meaning}</p>
+                {word.example && <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{word.example}</p>}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* 真题解析与译文 */}
       {showResult && question.type === 'past-paper' && question.pastPaper && (
@@ -546,6 +712,38 @@ export default function Quiz({ user, updateUser, onFinish }: Props) {
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-300"><span className="font-medium">解析：</span>{question.pastPaper.explanation}</p>
           <p className="text-xs text-gray-500 dark:text-gray-400"><span className="font-medium">译文：</span>{question.pastPaper.passageZh}</p>
+          <button
+            onClick={async () => {
+              setAiLoading(true);
+              const picked = selected ? question.options.indexOf(selected) : null;
+              if (pastSource) {
+                const res = await explainQuestion(pastSource, picked);
+                setAiExplain(res.text);
+              }
+              setAiLoading(false);
+            }}
+            className="text-xs px-3 py-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 font-medium"
+          >
+            {aiLoading ? '讲解中…' : '用大白话讲给我听'}
+          </button>
+          {aiExplain && (
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-xs text-gray-700 dark:text-gray-200 whitespace-pre-line leading-6 animate-fade-in">
+              {aiExplain}
+            </div>
+          )}
+          <TeachBackCard
+            user={user}
+            updateUser={updateUser}
+            recordKey={`q${pastSource?.id ?? question.wordId}`}
+            compact
+            context={{
+              word: question.word,
+              correct: question.correctAnswer,
+              explanation: question.pastPaper.explanation,
+              passage: question.pastPaper.passage,
+              others: question.options.filter(o => o !== question.correctAnswer),
+            }}
+          />
         </div>
       )}
 

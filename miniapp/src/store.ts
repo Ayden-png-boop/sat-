@@ -164,6 +164,31 @@ export function learnWord(wordId: number) {
   });
 }
 
+/** 说"认识"：先进入待验证队列，不直接给金币（答题证明后才算掌握） */
+export function queueForProof(wordId: number) {
+  updateUser((user) => {
+    user.proofQueue = user.proofQueue || [];
+    if (!user.proofQueue.includes(wordId) && !user.learnedWords.includes(wordId)) {
+      user.proofQueue.push(wordId);
+    }
+  });
+}
+
+/** 验证通过：真正掌握并发金币 */
+export function verifyProof(wordId: number, coins: number) {
+  updateUser((user) => {
+    user.proofQueue = (user.proofQueue || []).filter((id) => id !== wordId);
+    if (!user.learnedWords.includes(wordId)) {
+      user.learnedWords.push(wordId);
+      user.coins += coins;
+      statOf(user, today()).wordsLearned += 1;
+      statOf(user, today()).coinsEarned += coins;
+    }
+    if (!user.todayLearnedWords.includes(wordId)) user.todayLearnedWords.push(wordId);
+    user.wrongWords = user.wrongWords.filter((id) => id !== wordId);
+  });
+}
+
 /** 不认识该词：收入错题本 */
 export function markWrong(wordId: number) {
   updateUser((user) => {

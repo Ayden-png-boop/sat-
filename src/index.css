@@ -15,9 +15,35 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* 中英混排：英文单词按词换行，不在词中间硬断；超长串（URL/连写）才允许断行，避免窄卡片横向溢出 */
+p, li, span, div {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
 .dark body {
   background-color: #1a1a2e;
   color: #e2e8f0;
+}
+
+/* ── 统一柔和背景：淡色光晕，克制不抢内容 ────────────────── */
+.app-bg {
+  background-color: #f8fbff;
+  background-image:
+    radial-gradient(ellipse 55% 40% at 8% 0%, rgba(147, 197, 253, 0.20), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 100% 15%, rgba(196, 181, 253, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(103, 232, 249, 0.14), transparent 70%),
+    linear-gradient(180deg, #f9fbff 0%, #ffffff 100%);
+  background-attachment: fixed;
+}
+
+.dark .app-bg {
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(ellipse 55% 40% at 8% 0%, rgba(30, 64, 175, 0.18), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 100% 15%, rgba(91, 33, 182, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(8, 145, 178, 0.12), transparent 70%),
+    linear-gradient(180deg, #0f172a 0%, #111827 100%);
 }
 
 /* Custom scrollbar */
@@ -64,4 +90,50 @@ body {
 
 .animate-pulse-soft {
   animation: pulse-soft 2s infinite;
+}
+
+/* Intro animation */
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); opacity: 0.75; }
+  50% { transform: translateY(-14px); opacity: 1; }
+}
+
+@keyframes portraitFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes caretBlink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-float-soft {
+  animation: floatSoft 4s ease-in-out infinite;
+}
+
+.animate-portrait-float {
+  animation: portraitFloat 4.5s ease-in-out infinite;
+}
+
+.animate-caret {
+  animation: caretBlink 1s step-end infinite;
+}
+
+.animate-pop-in {
+  animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-soft,
+  .animate-portrait-float,
+  .animate-caret,
+  .animate-pop-in {
+    animation: none !important;
+  }
 }

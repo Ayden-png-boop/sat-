@@ -4,9 +4,10 @@ import Taro, { useDidHide, useDidShow } from '@tarojs/taro';
 import * as api from '../../api';
 import { DEFAULT_BANK, findBank } from '../../banks';
 import { speak } from '../../speech';
-import { flushSync, getSelectedBank, learnWord, loadBankIds, markWrong, useStore } from '../../store';
+import { flushSync, getSelectedBank, loadBankIds, markWrong, queueForProof, useStore } from '../../store';
 import type { PastPaper, Word } from '../../types';
 import './index.css';
+import Icon from '../../components/Icon';
 
 const PAGE_SIZE = 30;
 const PREFETCH_AT = 4;
@@ -103,7 +104,7 @@ export default function Learn() {
       });
       return;
     }
-    Taro.showToast({ title: '本轮已学完 🎉', icon: 'none' });
+    Taro.showToast({ title: '本轮已学完', icon: 'none' });
   };
 
   const prev = () => {
@@ -117,9 +118,14 @@ export default function Learn() {
 
   const onKnow = () => {
     if (!word) return;
-    learnWord(word.id);
+    queueForProof(word.id);
     speak(word.word);
-    Taro.showToast({ title: '已掌握 +1 金币', icon: 'none', duration: 900 });
+    Taro.showModal({
+      title: '先记下来',
+      content: `「${word.word}」已加入待验证。要拿到金币，需答对验证题证明真的会了 —— 去网页端「掌握验证」完成。`,
+      confirmText: '知道了',
+      showCancel: false,
+    });
     next();
   };
 
@@ -152,7 +158,7 @@ export default function Learn() {
     return (
       <View className='page'>
         <View className='card empty'>
-          <Text className='empty__icon'>🛠️</Text>
+          <Icon name="tools" size={72} className="empty__icon" />
           <Text className='empty__title'>题库连接失败</Text>
           <Text className='empty__desc'>{error}</Text>
           <View className='btn btn-primary' style={{ marginTop: '28rpx' }} onClick={() => loadPage(1)}>
@@ -174,7 +180,7 @@ export default function Learn() {
       {/* 词库进度 */}
       <View className='learn-head'>
         <View className='row-between'>
-          <Text className='learn-head__name'>{bank.icon} {bank.name}</Text>
+          <View className="row"><Icon name={bank.icon} size={30} /><Text className='learn-head__name'>{bank.name}</Text></View>
           <Text className='learn-head__switch' onClick={() => Taro.navigateTo({ url: '/pages/bank/index' })}>
             切换题库
           </Text>
@@ -189,7 +195,7 @@ export default function Learn() {
 
       {!word && (
         <View className='card mt empty'>
-          <Text className='empty__icon'>📖</Text>
+          <Icon name="book" size={72} className="empty__icon" />
           <Text className='empty__title'>{loading ? '正在加载单词…' : '这里还没有单词'}</Text>
           {!loading && <Text className='empty__desc'>试试切换到其它词库</Text>}
         </View>
@@ -211,7 +217,7 @@ export default function Learn() {
           <Text className='word-card__phonetic'>{word.phonetic}</Text>
 
           <View className='word-card__speak' onClick={() => speak(word.word)}>
-            <Text>🔊 点一下听发音</Text>
+            <View className="icon-row"><Icon name="volume" size={30} /><Text>点一下听发音</Text></View>
           </View>
 
           {showMeaning ? (
@@ -222,7 +228,7 @@ export default function Learn() {
                 <View className='example'>
                   <Text className='example__en'>{word.example}</Text>
                   {!!word.exampleMeaning && <Text className='example__zh'>{word.exampleMeaning}</Text>}
-                  <Text className='example__speak' onClick={() => speak(word.example)}>🔊 朗读例句</Text>
+                  <View className='example__speak icon-row' onClick={() => speak(word.example)}><Icon name="volume" size={28} /><Text>朗读例句</Text></View>
                 </View>
               )}
 
@@ -246,7 +252,7 @@ export default function Learn() {
             </View>
           ) : (
             <View className='word-card__reveal' onClick={() => setShowMeaning(true)}>
-              <Text>👆 先自己回想一下，点这里看释义</Text>
+              <View className="icon-row"><Icon name="hand" size={30} /><Text>先自己回想一下，点这里看释义</Text></View>
             </View>
           )}
         </View>

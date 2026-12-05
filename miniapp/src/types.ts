@@ -36,6 +36,8 @@ export interface Pet {
   home: string;
   environment: string;
   ownedEnvs?: string[];
+  /** 由掌握度解锁的陪学技能 */
+  skills?: string[];
   consecutiveDays: number;
   status: 'healthy' | 'hungry' | 'thirsty' | 'sad' | 'critical';
 }
@@ -59,6 +61,23 @@ export interface User {
   selectedBank?: string;
   pet: Pet | null;
   createdAt: string;
+  /** 聪明复习：每个词的记忆状态 */
+  wordMemory?: Record<string, { level: number; due: string; interval: number; lapses: number; streak: number; last: string }>;
+  reviewLimit?: number;
+  examDate?: string;
+  targetScore?: number;
+  customWords?: { id: number; word: string; phonetic?: string; meaning: string; example?: string; exampleMeaning?: string; addedAt: string; source: string }[];
+  scoreHistory?: { date: string; learned: number; accuracy: number }[];
+  streakRewards?: number[];
+  /** 创新功能：费曼回讲 / 错因 / 故事 / 出题 / 寻宝 / 通关 */
+  teachBack?: Record<string, { text: string; result: 'got' | 'partial' | 'off'; at: string }>;
+  errorTags?: Record<string, 'meaning' | 'collocation' | 'tone' | 'careless'>;
+  storyHistory?: { id: string; date: string; branch: 'warm' | 'adventure'; words: string[]; text: string; picked: string }[];
+  customQuestions?: { id: number; wordId: number; word: string; correct: string; distractors: string[]; sentence: string; addedAt: string; quality: 'good' | 'check'; feedback: string }[];
+  hunts?: { date: string; foundWordIds: number[]; rewarded?: boolean }[];
+  dailyPass?: { date: string; wordIds: number[]; completed: boolean }[];
+  /** 待验证掌握的词 id：点认识后进入，答题证明后才算掌握 */
+  proofQueue?: number[];
 }
 
 export interface PastPaper {

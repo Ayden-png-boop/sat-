@@ -169,3 +169,37 @@ export function speakAsync(text: string, options: { british?: boolean; timeout?:
 export function speechEngineLabel(): string {
   return isPluginAvailable() ? '微信同声传译插件' : '在线发音（有道词典音频）';
 }
+
+/** 企业主体开启同声传译插件后，才能把读出的英文识别成文字 */
+export function canRecognizeSpeech(): boolean {
+  const instance = getPlugin();
+  return !!(instance && typeof instance.getRecordRecognitionManager === 'function');
+}
+
+/** 听用户读英文，返回识别文本。插件不可用时抛出 NO_PLUGIN。 */
+export function recognizeEnglish(duration = 8000): Promise<string> {
+  const instance = getPlugin();
+  if (!instance || typeof instance.getRecordRecognitionManager !== 'function') {
+    return Promise.reject(new Error('NO_PLUGIN'));
+  }
+  const manager = instance.getRecordRecognitionManager();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      fn();
+    };
+    manager.onStop = (res: { result?: string }) => {
+      finish(() => resolve((res?.result || '').trim()));
+    };
+    manager.onError = (err: { msg?: string; retcode?: number }) => {
+      finish(() => reject(new Error(err?.msg || '没有听清，请再读一次')));
+    };
+    try {
+      manager.start({ duration, lang: 'en_US' });
+    } catch (err) {
+      finish(() => reject(err instanceof Error ? err : new Error('无法开始识别')));
+    }
+  });
+}

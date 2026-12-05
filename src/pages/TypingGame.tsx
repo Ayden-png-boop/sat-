@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { User, Page, Word } from '../types';
 import { satWords, BANK_WORD_IDS } from '../data';
+import { Icon } from '../icons';
+
 
 interface Props {
   user: User;
   updateUser: (u: User) => void;
   onNavigate: (page: Page) => void;
+  onExit?: () => void;
 }
 
 const START_TIME = 45; // seconds per level
@@ -40,7 +43,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 type Phase = 'ready' | 'playing' | 'cleared' | 'failed';
 
-export default function TypingGame({ user, onNavigate }: Props) {
+export default function TypingGame({ user, onNavigate, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>('ready');
   const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
@@ -198,12 +201,19 @@ export default function TypingGame({ user, onNavigate }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200">🎮 键盘打字游戏</h2>
+          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200"><Icon name="gamepad" /> 键盘打字游戏</h2>
           <p className="text-xs text-gray-400">打字背单词 · 拼对 +100 分 +3 秒</p>
         </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-medium ${info.badge}`}>
-          Level {level} · {info.name}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`px-3 py-1 rounded-full text-xs font-medium ${info.badge}`}>
+            Level {level} · {info.name}
+          </span>
+          {onExit && (
+            <button onClick={onExit} className="text-xs bg-white/70 dark:bg-gray-700 text-gray-500 dark:text-gray-300 px-3 py-1 rounded-lg hover:bg-white">
+              返回游戏中心
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Card */}
@@ -211,28 +221,28 @@ export default function TypingGame({ user, onNavigate }: Props) {
         {phase === 'ready' ? (
           /* ---------- 开始界面 ---------- */
           <div className="py-6 space-y-4">
-            <div className="text-6xl">⌨️</div>
+            <div className="text-6xl"><Icon name="keyboard" /></div>
             <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100">打字背单词</h3>
             <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-left text-sm text-gray-500 dark:text-gray-400 space-y-2">
-              <p>⏱️ 开局 <b className="text-gray-700 dark:text-gray-200">45 秒</b>倒计时（过关后剩余时间<b className="text-gray-700 dark:text-gray-200">延续</b>到下一关），拼对一个单词 <b className="text-green-500">+100 分</b>、<b className="text-green-500">+3 秒</b></p>
-              <p>❌ 拼错不加时间，冷却 1 秒后自动换下一个词</p>
-              <p>🏆 Level {level} 需要 <b className="text-gray-700 dark:text-gray-200">{target} 分</b>过关，等级越高单词越难</p>
-              <p>📖 单词来自你学过的词 + {info.name}难度题库</p>
+              <p><Icon name="clock" /> 开局 <b className="text-gray-700 dark:text-gray-200">45 秒</b>倒计时（过关后剩余时间<b className="text-gray-700 dark:text-gray-200">延续</b>到下一关），拼对一个单词 <b className="text-green-500">+100 分</b>、<b className="text-green-500">+3 秒</b></p>
+              <p><Icon name="x-circle" /> 拼错不加时间，冷却 1 秒后自动换下一个词</p>
+              <p><Icon name="trophy" /> Level {level} 需要 <b className="text-gray-700 dark:text-gray-200">{target} 分</b>过关，等级越高单词越难</p>
+              <p><Icon name="book" /> 单词来自你学过的词 + {info.name}难度题库</p>
             </div>
             <button onClick={startGame}
               className="px-10 py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-amber-300/50">
-              🚀 开始 Level {level}
+              <Icon name="rocket" /> 开始 Level {level}
             </button>
           </div>
         ) : phase === 'cleared' ? (
           /* ---------- 过关 ---------- */
           <div className="py-6 space-y-4">
-            <div className="text-6xl animate-bounce">🎉</div>
+            <div className="text-6xl animate-bounce"><Icon name="party" /></div>
             <h3 className="text-2xl font-bold text-green-500">恭喜过关！</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Level {level} 完成 · 得分 <b className="text-gray-700 dark:text-gray-200">{score}</b> / {target}
             </p>
-            <p className="text-xs text-gray-400">⏱️ 剩余 {timeLeft} 秒将延续到下一关 · 下一关单词会更难</p>
+            <p className="text-xs text-gray-400"><Icon name="clock" /> 剩余 {timeLeft} 秒将延续到下一关 · 下一关单词会更难</p>
             <button onClick={nextLevel}
               className="px-10 py-3 bg-gradient-to-r from-green-400 to-emerald-500 text-white rounded-2xl text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-green-300/50">
               Level {level + 1} → 出发！
@@ -241,7 +251,7 @@ export default function TypingGame({ user, onNavigate }: Props) {
         ) : phase === 'failed' ? (
           /* ---------- 时间到 ---------- */
           <div className="py-6 space-y-4">
-            <div className="text-6xl">⏰</div>
+            <div className="text-6xl"><Icon name="alarm" /></div>
             <h3 className="text-xl font-bold text-orange-500">时间到！</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               得分 <b className="text-gray-700 dark:text-gray-200">{score}</b> / {target}，还差 {Math.max(0, target - score)} 分
@@ -249,11 +259,11 @@ export default function TypingGame({ user, onNavigate }: Props) {
             <div className="flex gap-2 justify-center">
               <button onClick={startGame}
                 className="px-8 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 active:scale-[0.98] transition-all">
-                🔄 再来一次
+                <Icon name="refresh" /> 再来一次
               </button>
-              <button onClick={() => onNavigate('home')}
+              <button onClick={() => (onExit ? onExit() : onNavigate('home'))}
                 className="px-8 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 rounded-xl text-sm font-bold">
-                回首页
+                {onExit ? '返回游戏中心' : '回首页'}
               </button>
             </div>
           </div>
@@ -306,15 +316,15 @@ export default function TypingGame({ user, onNavigate }: Props) {
             {feedback && (
               <div key={feedback.key} className="mt-3 h-6">
                 {feedback.type === 'ok' ? (
-                  <p className="text-sm font-bold text-green-500 animate-bounce">✅ +100 分 · +3 秒</p>
+                  <p className="text-sm font-bold text-green-500 animate-bounce"><Icon name="check-circle" /> +100 分 · +3 秒</p>
                 ) : (
-                  <p className="text-sm font-bold text-red-500">❌ 拼错了！不加时间</p>
+                  <p className="text-sm font-bold text-red-500"><Icon name="x-circle" /> 拼错了！不加时间</p>
                 )}
               </div>
             )}
 
             <p className="text-[10px] text-gray-400 mt-2">
-              💡 拼对 +100 分 +3 秒；拼错冷却 1 秒换词；达到 {target} 分自动过关，剩余时间延续到下一关
+              <Icon name="lightbulb" /> 拼对 +100 分 +3 秒；拼错冷却 1 秒换词；达到 {target} 分自动过关，剩余时间延续到下一关
             </p>
           </>
         )}

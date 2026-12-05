@@ -1,4 +1,6 @@
 import { Page } from '../types';
+import { Icon } from '../icons';
+
 
 interface Props {
   result: { correct: number; total: number };
@@ -13,7 +15,7 @@ export default function QuizResult({ result, onNavigate }: Props) {
     <div className="space-y-6 animate-fade-in text-center">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
         <div className="text-6xl mb-4">
-          {passed ? '🎉' : percentage >= 60 ? '💪' : '📚'}
+          {passed ? <Icon name='trophy' /> : percentage >= 60 ? <Icon name='smile' /> : <Icon name='dumbbell' />}
         </div>
         <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">
           {passed ? '太棒了！' : percentage >= 60 ? '继续加油！' : '还需努力！'}
